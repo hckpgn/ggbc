@@ -1,6 +1,6 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.2.1";
+const CGL_VER = "0.2.2";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
@@ -104,6 +104,9 @@ function cams() {
 function hide(el, force) {
   if (!el || el.tagName === "VIDEO" || el.hasAttribute(MARK)) return false;
   if (el.querySelector && el.querySelector("video")) return false;
+  /* Never hide a container that holds camera tiles, even without a video
+     (lobby draws avatars on canvas). */
+  if (el.querySelector && el.querySelector('[class*="_camWrapper_"], [class*="_playerCamWrapper_"]')) return false;
   if (el.querySelector("button, input, select, textarea, [role=button]")) return false;
   if (!force && el.querySelector("a")) return false;
   el.style.setProperty("visibility", "hidden", "important");
@@ -354,7 +357,8 @@ window.__cglDebug = function () {
     const bad = [];
     for (let e = tile; e && e !== document.body; e = e.parentElement) {
       const cs = getComputedStyle(e);
-      if (cs.visibility === "hidden") bad.push("hidden:" + String(e.className).slice(0, 20));
+      if (cs.visibility === "hidden") bad.push("hidden:" + String(e.className).slice(0, 20) +
+        " mark=" + (e.getAttribute(MARK) || "-"));
       else if (cs.opacity === "0") bad.push("opacity0:" + String(e.className).slice(0, 20));
     }
     return {
