@@ -1,20 +1,45 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.2.0";
+const CGL_VER = "0.2.1";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
 const MARK = "data-cgl-hidden";
 const HIDDEN_BRAND = [
+  /* dark patterned rail and its wordmark */
   '[class*="_root_aras2_"]',
   '[class*="_root_q84om_"]',
   '[class*="_lockup_"]',
   '[class*="_brandingLogo_"]',
+  '[class*="_brandTxt_"]',
+  '[class*="_wordmark_"]',
+  '[class*="_logoImage_"]',
+  '[class*="_logoBackground_"]',
+  '[class*="_logo_"]',
+  /* friend list and side rails */
+  'aside[class*="_sidebar_"]',
+  '[class*="_friendsList_"]',
+  '[class*="_friendList_"]',
+  '[class*="_friends_"]',
+  '[class*="_sideRail_"]',
+  '[class*="_iconRail_"]',
+  '[class*="_rightRail_"]',
+  /* backdrop */
   '[class*="_root_14ood_"]',
   '[class*="_fadeContainer_"]',
   '[class*="_root_x47pz_"]',
   '[class*="_backgroundParty_"]'
 ];
+
+/* Images whose source or alt names GeoGuessr, plus the link around them. */
+function hideLogoImages() {
+  document.querySelectorAll("img").forEach(img => {
+    const sig = (img.getAttribute("src") || "") + " " + (img.getAttribute("alt") || "");
+    if (!/logo|geoguessr|wordmark/i.test(sig)) return;
+    const box = img.closest("a") || img.parentElement || img;
+    hide(box, true);
+  });
+}
 
 let BAND = { on: false, a: "", b: "", every: 6, size: 42, opacity: 1, flip: false, timer: null };
 let BRANDING = true;
@@ -88,8 +113,17 @@ function hide(el, force) {
 
 function hideBranding() {
   HIDDEN_BRAND.forEach(sel =>
-    document.querySelectorAll(sel).forEach(e => { if (hide(e, true)) e.setAttribute(MARK, "force"); })
+    document.querySelectorAll(sel).forEach(e => {
+      if (hide(e, true)) e.setAttribute(MARK, "force");
+    })
   );
+  hideLogoImages();
+
+  /* Side panels: tall blocks pinned to the right edge. */
+  document.querySelectorAll("aside, [class*='_sidebar_']").forEach(a => {
+    const r = a.getBoundingClientRect();
+    if (r.width > 40 && r.height > 200 && r.left > innerWidth * 0.55) hide(a, true);
+  });
 }
 
 /* Strips our markers from camera tiles and their ancestors, restarts stalled videos. */
