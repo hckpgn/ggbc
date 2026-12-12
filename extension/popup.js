@@ -29,6 +29,10 @@ const DEFAULTS = {
 
 const num = (v, lo, hi, fallback) => Math.max(lo, Math.min(hi, Number(v) || fallback));
 
+/* Set only after the stored values are loaded, so the first paint never
+   writes defaults over them. Declared before anything that touches it. */
+let ready = false;
+
 /* Themes come from themes/index.json, so adding a theme needs no code change. */
 fetch(chrome.runtime.getURL("themes/index.json"))
   .then(r => r.json())
@@ -40,7 +44,11 @@ fetch(chrome.runtime.getURL("themes/index.json"))
       o.textContent = t.name || t.id;
       themeSel.appendChild(o);
     });
-    chrome.storage.local.get({ theme: "cgl" }, v => { themeSel.value = v.theme || "cgl"; });
+    chrome.storage.local.get({ theme: "cgl" }, v => {
+      const want = v.theme || "cgl";
+      if ([...themeSel.options].some(o => o.value === want)) themeSel.value = want;
+      else themeSel.value = themeSel.options[0].value;
+    });
   })
   .catch(() => { themeSel.innerHTML = "<option value='cgl'>CGL Blue</option>"; });
 
@@ -54,10 +62,12 @@ chrome.storage.local.get(DEFAULTS, v => {
   bandSize.value = num(v.bandSize, 14, 160, 42);
   bandOpacity.value = num(v.bandOpacity, 5, 100, 100);
   bandOpRange.value = bandOpacity.value;
+  ready = true;                       /* from here on, changes are saved */
 });
 
 let saveT = null;
 function save() {
+  if (!ready) return;
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     chrome.storage.local.set({

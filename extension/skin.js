@@ -1,6 +1,6 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.3.1";
+const CGL_VER = "0.4.0";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
@@ -54,18 +54,35 @@ const inGame = () =>
 
 /* ---------- theme ---------- */
 
-/* Theme files hold variables only; theme.css holds the structure. */
+/* Theme files hold variables only, theme.css holds the structure.
+   Exactly one theme stylesheet is active at any time: the new one is appended,
+   and only after it has loaded are all others removed. That avoids a half
+   applied state and stops two themes from fighting. */
 function applyTheme(id) {
-  THEME = (id || "cgl").replace(/[^a-z0-9_-]/gi, "") || "cgl";
-  const href = chrome.runtime.getURL("themes/" + THEME + ".css");
-  let link = $(THEME_LINK_ID);
-  if (!link) {
-    link = document.createElement("link");
-    link.id = THEME_LINK_ID;
-    link.rel = "stylesheet";
-    (document.head || document.documentElement).appendChild(link);
-  }
-  if (link.getAttribute("href") !== href) link.setAttribute("href", href);
+  const want = (id || "cgl").replace(/[^a-z0-9_-]/gi, "") || "cgl";
+  const active = document.querySelector(`link[data-cgl-theme="${want}"]`);
+  if (want === THEME && active) return;
+
+  const href = chrome.runtime.getURL("themes/" + want + ".css");
+  const next = document.createElement("link");
+  next.rel = "stylesheet";
+  next.href = href;
+  next.setAttribute("data-cgl-theme", want);
+
+  const drop = () => {
+    document.querySelectorAll("link[data-cgl-theme]").forEach(l => { if (l !== next) l.remove(); });
+    const legacy = $(THEME_LINK_ID);                 /* older builds */
+    if (legacy && legacy !== next) legacy.remove();
+  };
+
+  next.addEventListener("load", () => {
+    THEME = want;
+    document.documentElement.setAttribute("data-cgl-theme", want);
+    drop();
+  });
+  next.addEventListener("error", () => { next.remove(); });
+
+  (document.head || document.documentElement).appendChild(next);
 }
 
 /* ---------- layers ---------- */
@@ -347,7 +364,11 @@ function settings(cb) {
   });
 }
 
-function run() { settings(v => apply(v.enabled)); }
+function run() {
+  document.querySelectorAll("link[data-cgl-theme], #" + THEME_LINK_ID).forEach(l => l.remove());
+  THEME = "";
+  settings(v => apply(v.enabled));
+}
 
 function watch() {
   let t = null;

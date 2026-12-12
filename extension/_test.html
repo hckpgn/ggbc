@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="theme.css"></head>
+<body style="margin:0;background:#000">
+  <div class="_root_sprgb_p" style="position:fixed;inset:0">
+    <div class="_camWrapper_1" style="position:absolute;left:100px;top:40px;width:500px;height:300px;background:#111"></div>
+  </div>
+<script>
+  const listeners=[];
+  const store={enabled:true,theme:"cgl",bandOn:false,bandA:"",bandB:"",bandEvery:6,bandSize:42,bandOpacity:100};
+  window.chrome={storage:{local:{get:(d,cb)=>cb(Object.assign({},d,store)),set:(o,cb)=>{
+      const ch={}; for(const k in o){ch[k]={oldValue:store[k],newValue:o[k]};store[k]=o[k];}
+      listeners.forEach(fn=>fn(ch,"local")); cb&&cb();}},onChanged:{addListener:fn=>listeners.push(fn)}},
+    runtime:{getURL:p=>p}};
+</script>
+<script src="skin.js"></script>
+</body></html>
