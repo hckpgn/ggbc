@@ -78,6 +78,7 @@ function save() {
 }
 
 [on, branding, bandOn, themeSel].forEach(el => el.addEventListener("change", save));
+themeSel.addEventListener("change", save);
 [bandA, bandB, bandEvery, bandSize].forEach(el => el.addEventListener("input", save));
 
 bandOpRange.addEventListener("input", () => { bandOpacity.value = bandOpRange.value; save(); });
