@@ -1,0 +1,10 @@
+# private notes stay local
+TODO-league.txt
+TODO-*.txt
+notes/
+*.local.md
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini

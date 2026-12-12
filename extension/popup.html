@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8">
+<style>
+  body{margin:0;width:276px;font:13px/1.4 "Segoe UI",sans-serif;background:#141024;color:#EDEBF7}
+  .top{display:flex;align-items:center;gap:10px;padding:12px 14px 10px}
+  .top img{width:36px;height:36px}
+  .top b{font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:#CFC9E8}
+  .top span{display:block;font-size:10.5px;color:#7C7699;letter-spacing:.12em}
+
+  .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;
+      margin:0 12px 8px;padding:12px 13px;border-radius:9px;background:#1D1836;cursor:pointer}
+  .sw > span{min-width:0}
+  .sw b{display:block;font-size:13.5px}
+  .sw small{display:block;color:#9C97B8;font-size:10.5px;margin-top:2px;white-space:nowrap}
+
+  input[type=checkbox]{appearance:none;width:44px;height:25px;border-radius:13px;background:#352D55;
+    position:relative;cursor:pointer;transition:background .15s;flex:0 0 auto}
+  input[type=checkbox]:checked{background:#7C6CE0}
+  input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;
+    border-radius:50%;background:#EDEBF7;transition:transform .15s}
+  input[type=checkbox]:checked::after{transform:translateX(19px)}
+
+  .gear{background:none;border:0;padding:4px;margin:0 2px 0 auto;flex:0 0 auto;color:#7C7699;cursor:pointer;
+        display:flex;align-items:center;border-radius:6px;transition:color .15s,background .15s,transform .18s}
+  .gear:hover{color:#A99BE8;background:#241E44}
+  .gear.on{color:#A99BE8;transform:rotate(90deg)}
+
+  .grp{margin:0 12px 8px;padding:11px 11px 12px;border-radius:9px;background:#191436}
+  #bandPanel{display:none}
+  #bandPanel.open{display:block}
+
+  .field{display:flex;align-items:center;gap:9px}
+  .field + .field{margin-top:8px}
+  .field .k{flex:0 0 64px;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:#8F88AE}
+  .field .txt{flex:1 1 auto;min-width:0;padding:6px 8px;border-radius:6px;border:1px solid #352D55;
+    background:#100C22;color:#EDEBF7;font:600 12px/1.2 "Segoe UI",sans-serif}
+  .field .txt:focus{outline:none;border-color:#7C6CE0}
+  .num{flex:0 0 58px;margin-left:auto;display:flex;align-items:baseline;justify-content:flex-end;gap:3px;
+    padding:5px 7px;border-radius:6px;border:1px solid #352D55;background:#100C22}
+  .num:focus-within{border-color:#7C6CE0}
+  .num input{width:100%;min-width:0;border:0;background:none;color:#EDEBF7;
+    font:600 12px/1 "Segoe UI",sans-serif;text-align:right;padding:0}
+  .num input::-webkit-outer-spin-button,.num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .num input:focus{outline:none}
+  .num i{font-style:normal;font-size:9.5px;color:#7C7699}
+
+  .field input[type=range]{flex:1 1 auto;min-width:44px;-webkit-appearance:none;appearance:none;
+    height:18px;background:transparent;cursor:pointer;margin:0}
+  .field input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#352D55}
+  .field input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-4.5px;
+    border-radius:50%;background:#7C6CE0;border:0;box-shadow:0 0 0 3px rgba(124,108,224,.18)}
+  .field input[type=range]:hover::-webkit-slider-thumb{background:#A99BE8}
+  .field input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#352D55}
+  .field input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#7C6CE0}
+
+  .foot{display:flex;justify-content:flex-end;padding:0 12px 8px}
+  #dbgToggle{background:none;border:0;color:#5F5A7D;font:inherit;font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;cursor:pointer;padding:2px 0}
+  #dbgToggle:hover{color:#A99BE8}
+
+  #dbgWrap{display:none;position:relative;margin:0 12px 10px}
+  #dbgWrap.open{display:block}
+  #copyDebug{position:absolute;top:5px;right:18px;z-index:2;margin:0}
+  #copyDebug.done{color:#5BD37A;background:#1D2A22}
+  #debug{display:block;margin:0;padding:8px 36px 8px 9px;border-radius:6px;font-size:10.5px;
+    max-height:260px;overflow:auto;background:#171234;color:#B9B3D6;white-space:pre-wrap;word-break:break-word}
+</style>
+</head>
+<body>
+  <div class="top">
+    <img src="icons/icon128.png" alt="">
+    <div><b>CGL Broadcast</b><span>PARTY SKIN <span id="ver">0.1.0</span></span></div>
+  </div>
+
+  <label class="sw">
+    <span><b>Overlay</b></span>
+    <input id="on" type="checkbox">
+  </label>
+
+  <label class="sw">
+    <span><b>Hide game branding</b></span>
+    <input id="branding" type="checkbox">
+  </label>
+
+  <div class="sw" id="bandRow">
+    <span><b>Edge label</b></span>
+    <button id="bandGear" class="gear" type="button" title="Edge label settings" aria-label="Edge label settings">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6 1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+    <input id="bandOn" type="checkbox">
+  </div>
+
+  <div class="grp" id="bandPanel">
+    <div class="field"><span class="k">Text&nbsp;1</span>
+      <input id="bandA" class="txt" type="text" maxlength="28" autocomplete="off"></div>
+    <div class="field"><span class="k">Text&nbsp;2</span>
+      <input id="bandB" class="txt" type="text" maxlength="28" autocomplete="off"></div>
+    <div class="field"><span class="k">Interval</span>
+      <span class="num"><input id="bandEvery" type="number" min="2" max="120" step="1"><i>s</i></span></div>
+    <div class="field"><span class="k">Size</span>
+      <span class="num"><input id="bandSize" type="number" min="14" max="160" step="1"><i>px</i></span></div>
+    <div class="field"><span class="k">Opacity</span>
+      <input id="bandOpRange" type="range" min="5" max="100" step="5">
+      <span class="num"><input id="bandOpacity" type="number" min="5" max="100" step="5"><i>%</i></span></div>
+  </div>
+
+  <div class="foot"><button id="dbgToggle" type="button">Debug</button></div>
+  <div id="dbgWrap">
+    <button id="copyDebug" class="gear" type="button" title="Copy report" aria-label="Copy report">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="9" width="12" height="12" rx="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+    </button>
+    <div id="debug">checking ...</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

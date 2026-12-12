@@ -1,0 +1,146 @@
+/* All design values. Placeholders until the CGL design is final.
+   skin.js reads variables only, it contains no colours. */
+
+:root,
+html {
+  /* background */
+  --cgl-bg-top: #05021A;              /* must equal the OBS bar colour */
+  --cgl-bg-base: #140F2B;
+  --cgl-bar-height: 6%;
+  --cgl-bar-fade: 40%;
+  --cgl-bg-glow: rgba(90, 70, 190, .35);
+
+  /* corner pattern */
+  --cgl-pattern: url("assets/pattern.png");
+  --cgl-pattern-size: 90vmax;
+  --cgl-pattern-opacity: .30;
+  --cgl-pattern-speed: 240s;
+  --cgl-pattern-speed-alt: 300s;
+
+  /* accent, text */
+  --cgl-accent: #7C6CE0;
+  --cgl-accent-soft: rgba(124, 108, 224, .18);
+  --cgl-text: #FFFFFF;
+
+  /* edge label */
+  --cgl-band-font-family: GeoGuessr, "Segoe UI", Arial, sans-serif;
+  --cgl-band-font-weight: 900;
+  --cgl-band-font-style: italic;
+  --cgl-band-tracking: .06em;
+  --cgl-band-size: 42px;              /* overridden by popup */
+  --cgl-band-opacity: 1;              /* overridden by popup */
+  --cgl-band-color: var(--cgl-text);
+
+  /* GeoGuessr HUD tokens: drives camera frames, field borders, bars, damage */
+  --cgl-hud-blue: #5336C9;
+  --cgl-hud-red: #D46687;
+
+  /* layers */
+  --cgl-z-layer: -1;
+  --cgl-z-band: 5;
+}
+
+/* Comment out to keep the game's own HUD colours. */
+:root,
+html {
+  --ds-color-blue-50: var(--cgl-hud-blue) !important;
+  --ds-color-red-50: var(--cgl-hud-red) !important;
+}
+
+#__cgl_bg {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: var(--cgl-z-layer) !important;
+  pointer-events: none !important;
+  overflow: hidden;
+  background-color: var(--cgl-bg-base) !important;
+  background-image:
+    linear-gradient(180deg,
+      var(--cgl-bg-top) 0%,
+      var(--cgl-bg-top) var(--cgl-bar-height),
+      transparent var(--cgl-bar-fade)),
+    radial-gradient(90% 80% at 100% 110%, var(--cgl-bg-glow) 0%, transparent 70%) !important;
+}
+
+/* Disc centre sits on the screen corner, so one quarter shows. */
+#__cgl_bg .__cgl_disc {
+  position: absolute;
+  width: var(--cgl-pattern-size);
+  height: var(--cgl-pattern-size);
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--cgl-pattern-opacity);
+  animation: __cgl_spin var(--cgl-pattern-speed) linear infinite;
+}
+
+#__cgl_bg .__cgl_disc > i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-image: var(--cgl-pattern);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+#__cgl_bg .__cgl_disc.__r {
+  animation-direction: reverse;
+  animation-duration: var(--cgl-pattern-speed-alt);
+}
+
+#__cgl_bg .__cgl_d1 {
+  left: calc(var(--cgl-pattern-size) / -2);
+  bottom: calc(var(--cgl-pattern-size) / -2);
+}
+
+#__cgl_bg .__cgl_d2 {
+  right: calc(var(--cgl-pattern-size) / -2);
+  top: calc(var(--cgl-pattern-size) / -2);
+}
+
+@keyframes __cgl_spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Edge label: reads bottom to top. */
+#__cgl_band {
+  position: fixed !important;
+  left: 18px;
+  top: 50%;
+  z-index: var(--cgl-z-band) !important;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: translateY(-50%) rotate(180deg);
+  font-family: var(--cgl-band-font-family);
+  font-weight: var(--cgl-band-font-weight);
+  font-style: var(--cgl-band-font-style);
+  font-size: var(--cgl-band-size);
+  line-height: 1;
+  letter-spacing: var(--cgl-band-tracking);
+  text-transform: uppercase;
+  color: var(--cgl-band-color);
+  white-space: nowrap;
+  pointer-events: none !important;
+}
+
+/* Opacity stays on the outer element, the swap animates the inner one. */
+#__cgl_band > .in { display: block; }
+#__cgl_band > .in.fade { animation: __cgl_band_fade .52s ease both; }
+
+@keyframes __cgl_band_fade {
+  0%   { opacity: 0; }
+  55%  { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* Corner marks, inactive until assets exist. */
+#__cgl_mark_l,
+#__cgl_mark_r {
+  position: fixed !important;
+  z-index: 4 !important;
+  pointer-events: none !important;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}

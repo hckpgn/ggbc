@@ -1,0 +1,334 @@
+/* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
+
+const CGL_VER = "0.1.0";
+const LAYER_ID = "__cgl_bg";
+const BAND_ID = "__cgl_band";
+const MARK = "data-cgl-hidden";
+const HIDDEN_BRAND = [
+  '[class*="_root_aras2_"]',
+  '[class*="_root_q84om_"]',
+  '[class*="_lockup_"]',
+  '[class*="_brandingLogo_"]',
+  '[class*="_root_14ood_"]',
+  '[class*="_fadeContainer_"]',
+  '[class*="_root_x47pz_"]',
+  '[class*="_backgroundParty_"]'
+];
+
+let BAND = { on: false, a: "", b: "", every: 6, size: 42, opacity: 1, flip: false, timer: null };
+let BRANDING = true;
+try {
+  window.__cglScripts = (window.__cglScripts || 0) + 1;
+  window.__cglBand = BAND;
+} catch (e) {}
+
+const $ = id => document.getElementById(id);
+const isParty = () =>
+  /\/party(\/|$)/.test(location.pathname) ||
+  !!document.querySelector('[class*="_camWrapper_"], [class*="_playerCamWrapper_"]');
+const inGame = () =>
+  !!document.querySelector('[class*="_root_sprgb_"], [class*="_camWrapper_"], [class*="_playerViews_"]');
+
+/* ---------- layers ---------- */
+
+function layer(on) {
+  let el = $(LAYER_ID);
+  if (on && el && !el.querySelector(".__cgl_disc")) { el.remove(); el = null; }
+  if (on && !el) {
+    el = document.createElement("div");
+    el.id = LAYER_ID;
+    for (const cls of ["__cgl_d1", "__cgl_d2 __r"]) {
+      const d = document.createElement("div");
+      d.className = "__cgl_disc " + cls;
+      d.appendChild(document.createElement("i"));
+      el.appendChild(d);
+    }
+    const host = document.body || document.documentElement;
+    host.insertBefore(el, host.firstChild);
+  }
+  if (!on && el) el.remove();
+}
+
+/* ---------- camera guard ---------- */
+
+function cams() {
+  return [...document.querySelectorAll('[class*="_camWrapper_"], [class*="_playerCamWrapper_"]')]
+    .map(el => ({ el, r: el.getBoundingClientRect() }))
+    .filter(c => c.r.width > 40 && c.r.height > 40);
+}
+
+/* Nothing containing a video may be hidden, cameras would freeze. */
+function hide(el, force) {
+  if (!el || el.tagName === "VIDEO" || el.hasAttribute(MARK)) return false;
+  if (el.querySelector && el.querySelector("video")) return false;
+  if (el.querySelector("button, input, select, textarea, [role=button]")) return false;
+  if (!force && el.querySelector("a")) return false;
+  el.style.setProperty("visibility", "hidden", "important");
+  el.setAttribute(MARK, "1");
+  return true;
+}
+
+function hideBranding() {
+  HIDDEN_BRAND.forEach(sel =>
+    document.querySelectorAll(sel).forEach(e => { if (hide(e, true)) e.setAttribute(MARK, "force"); })
+  );
+}
+
+/* Strips our markers from camera tiles and their ancestors, restarts stalled videos. */
+function repairCameras() {
+  let fixed = 0;
+  cams().forEach(({ el: tile }) => {
+    for (let e = tile; e && e !== document.documentElement; e = e.parentElement) {
+      if (e.hasAttribute(MARK)) {
+        e.style.removeProperty("visibility");
+        e.style.removeProperty("opacity");
+        e.style.removeProperty("pointer-events");
+        e.removeAttribute(MARK);
+        fixed++;
+      }
+      if (getComputedStyle(e).opacity === "0") e.style.removeProperty("opacity");
+    }
+    tile.querySelectorAll("video").forEach(v => {
+      if (v.paused && v.readyState >= 2) { try { v.play().catch(() => {}); fixed++; } catch (e) {} }
+    });
+  });
+  return fixed;
+}
+
+function healBranding() {
+  document.querySelectorAll(`[${MARK}]`).forEach(el => {
+    if (el.getAttribute(MARK) === "force") return;
+    if (el.querySelector("video, button, a, input, select, textarea, [role=button]")) {
+      el.style.removeProperty("visibility");
+      el.removeAttribute(MARK);
+    }
+  });
+}
+
+/* ---------- edge label ---------- */
+
+function bandText() {
+  const a = (BAND.a || "").trim(), b = (BAND.b || "").trim();
+  if (!a && !b) return "";
+  if (a && b) return BAND.flip ? b : a;
+  return a || b;
+}
+
+function paintBand() {
+  const t = bandText();
+  let el = $(BAND_ID);
+  if (!BAND.on || !t) { if (el) el.remove(); return null; }
+  if (!el) {
+    el = document.createElement("div");
+    el.id = BAND_ID;
+    el.setAttribute("data-cgl-band", CGL_VER);
+    (document.body || document.documentElement).appendChild(el);
+  }
+  if (el.getAttribute("data-cgl-band") !== CGL_VER) el.setAttribute("data-cgl-band", CGL_VER);
+
+  let inner = el.querySelector(":scope > .in");
+  if (!inner) {
+    el.textContent = "";
+    inner = document.createElement("span");
+    inner.className = "in";
+    el.appendChild(inner);
+  }
+  if (inner.textContent !== t) inner.textContent = t;
+
+  el.style.setProperty("font-size", Math.max(14, Math.min(160, Number(BAND.size) || 42)) + "px", "important");
+  el.style.setProperty("opacity", String(Math.max(0.05, Math.min(1, Number(BAND.opacity) || 1))), "important");
+
+  /* A stale build writes plain inline values over ours; put them back. */
+  if (!el.__cglGuard) {
+    el.__cglGuard = new MutationObserver(() => {
+      const wantOp = String(Math.max(0.05, Math.min(1, Number(BAND.opacity) || 1)));
+      const wantFs = Math.max(14, Math.min(160, Number(BAND.size) || 42)) + "px";
+      if (el.style.opacity !== wantOp) el.style.setProperty("opacity", wantOp, "important");
+      if (el.style.fontSize !== wantFs) el.style.setProperty("font-size", wantFs, "important");
+    });
+    el.__cglGuard.observe(el, { attributes: true, attributeFilter: ["style"] });
+  }
+  return el;
+}
+
+function placeBand() {
+  const el = $(BAND_ID);
+  if (!el) return;
+  const tiles = cams();
+  const margin = tiles.length ? Math.min(...tiles.map(t => t.r.left)) : 0;
+  if (margin > 90) {
+    const w = el.getBoundingClientRect().width || 24;
+    el.style.left = Math.max(10, Math.round(margin / 2 - w / 2)) + "px";
+  } else {
+    el.style.left = "18px";
+  }
+}
+
+function stopBand() {
+  if (BAND.timer) { clearInterval(BAND.timer); BAND.timer = null; }
+}
+
+function startBand() {
+  stopBand();
+  if (!BAND.on) return;
+  const a = (BAND.a || "").trim(), b = (BAND.b || "").trim();
+  if (!a || !b) return;
+  const ms = Math.max(2, Math.min(120, Number(BAND.every) || 6)) * 1000;
+  BAND.timer = setInterval(() => {
+    const box = $(BAND_ID);
+    if (!box) { stopBand(); return; }
+    BAND.flip = !BAND.flip;
+    const nx = paintBand();
+    const inner = nx && nx.querySelector(":scope > .in");
+    if (inner) {
+      inner.classList.remove("fade");
+      void inner.offsetWidth;
+      inner.classList.add("fade");
+    }
+  }, ms);
+}
+
+function syncBand() {
+  const stale = $(BAND_ID);
+  if (stale && stale.getAttribute("data-cgl-band") !== CGL_VER) stale.remove();
+
+  if (!BAND.on || (!BAND.a && !BAND.b)) {
+    stopBand();
+    const old = $(BAND_ID);
+    if (old) old.remove();
+    return;
+  }
+  paintBand();
+  placeBand();
+  if (!BAND.timer) startBand();
+}
+
+/* ---------- apply ---------- */
+
+function restore() {
+  stopBand();
+  const band = $(BAND_ID);
+  if (band) band.remove();
+  document.querySelectorAll(`[${MARK}]`).forEach(el => {
+    el.style.removeProperty("visibility");
+    el.style.removeProperty("opacity");
+    el.style.removeProperty("pointer-events");
+    el.removeAttribute(MARK);
+  });
+  layer(false);
+}
+
+function apply(on) {
+  if (!on || !isParty() || !inGame()) { restore(); return; }
+  layer(true);
+  syncBand();
+  repairCameras();
+  if (BRANDING) { hideBranding(); repairCameras(); }
+}
+
+function settings(cb) {
+  chrome.storage.local.get({
+    enabled: true,
+    branding: true,
+    bandOn: false,
+    bandA: "",
+    bandB: "",
+    bandEvery: 6,
+    bandSize: 42,
+    bandOpacity: 100
+  }, v => {
+    BRANDING = v.branding !== false;
+    BAND.on = !!v.bandOn;
+    BAND.a = (v.bandA || "").trim();
+    BAND.b = (v.bandB || "").trim();
+    BAND.every = Math.max(2, Math.min(120, Number(v.bandEvery) || 6));
+    BAND.size = Math.max(14, Math.min(160, Number(v.bandSize) || 42));
+    BAND.opacity = Math.max(0.05, Math.min(1, (Number(v.bandOpacity) || 100) / 100));
+    cb(v);
+  });
+}
+
+function run() { settings(v => apply(v.enabled)); }
+
+function watch() {
+  let t = null;
+  new MutationObserver(() => {
+    clearTimeout(t);
+    t = setTimeout(() => settings(v => {
+      if (!v.enabled || !isParty() || !inGame()) { if ($(LAYER_ID)) restore(); return; }
+      if (!$(LAYER_ID)) apply(true);
+      else { syncBand(); healBranding(); repairCameras(); if (BRANDING) { hideBranding(); repairCameras(); } }
+    }), 120);
+  }).observe(document.documentElement, { childList: true, subtree: true });
+
+  addEventListener("resize", () => settings(v => {
+    if (v.enabled) placeBand();
+  }));
+
+  setInterval(() => { if ($(LAYER_ID)) repairCameras(); }, 2000);
+
+  let last = location.pathname;
+  setInterval(() => {
+    if (location.pathname === last) return;
+    last = location.pathname;
+    settings(v => apply(!!v.enabled));
+  }, 800);
+
+  chrome.storage.onChanged.addListener(() => {
+    BAND.flip = false;
+    stopBand();
+    settings(v => apply(v.enabled));
+  });
+}
+
+/* ---------- diagnostics (read by popup.js) ---------- */
+
+window.__cglDebug = function () {
+  const band = $(BAND_ID);
+  const bandInfo = band ? (function () {
+    const cs = getComputedStyle(band);
+    return {
+      text: band.textContent.trim(),
+      size: cs.fontSize,
+      opacity: Math.round(Number(cs.opacity) * 100),
+      stamp: band.getAttribute("data-cgl-band") || "none"
+    };
+  })() : null;
+
+  const tiles = cams().map(({ el: tile, r }, i) => {
+    const v = tile.querySelector("video");
+    const bad = [];
+    for (let e = tile; e && e !== document.body; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.visibility === "hidden") bad.push("hidden:" + String(e.className).slice(0, 20));
+      else if (cs.opacity === "0") bad.push("opacity0:" + String(e.className).slice(0, 20));
+    }
+    return {
+      n: i + 1,
+      size: Math.round(r.width) + "x" + Math.round(r.height),
+      video: v ? { paused: v.paused, ready: v.readyState, width: v.videoWidth, stream: !!v.srcObject } : null,
+      canvas: tile.querySelectorAll("canvas").length,
+      img: tile.querySelectorAll("img").length,
+      problems: bad.slice(0, 2)
+    };
+  });
+
+  return {
+    url: location.pathname,
+    layer: !!$(LAYER_ID),
+    game: inGame(),
+    scripts: window.__cglScripts || 0,
+    version: CGL_VER,
+    motion: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "reduced" : matchMedia("(prefers-reduced-motion: no-preference)").matches ? "normal" : "unknown",
+    visibility: document.visibilityState,
+    band: bandInfo,
+    tiles
+  };
+};
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => { run(); watch(); });
+} else {
+  run(); watch();
+}
