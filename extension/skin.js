@@ -1,10 +1,11 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.2.2";
+const CGL_VER = "0.3.0";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
 const MARK = "data-cgl-hidden";
+const WALL = "data-cgl-wall";
 const HIDDEN_BRAND = [
   /* dark patterned rail and its wordmark */
   '[class*="_root_aras2_"]',
@@ -122,6 +123,15 @@ function hideBranding() {
   );
   hideLogoImages();
 
+  /* Narrow icon rails on the right edge. */
+  document.querySelectorAll("div, nav, ul").forEach(n => {
+    const r = n.getBoundingClientRect();
+    if (r.width > 90 || r.width < 20) return;
+    if (r.height < innerHeight * 0.5) return;
+    if (r.left < innerWidth * 0.85) return;
+    hide(n, true);
+  });
+
   /* Side panels: tall blocks pinned to the right edge. */
   document.querySelectorAll("aside, [class*='_sidebar_']").forEach(a => {
     const r = a.getBoundingClientRect();
@@ -143,6 +153,12 @@ function repairCameras() {
       }
       if (getComputedStyle(e).opacity === "0") e.style.removeProperty("opacity");
     }
+    /* Force ancestors of the tile visible, whoever hid them. */
+    for (let e = tile; e && e !== document.documentElement; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.visibility === "hidden") { e.style.setProperty("visibility", "visible", "important"); fixed++; }
+      if (cs.opacity === "0") { e.style.setProperty("opacity", "1", "important"); fixed++; }
+    }
     tile.querySelectorAll("video").forEach(v => {
       if (v.paused && v.readyState >= 2) { try { v.play().catch(() => {}); fixed++; } catch (e) {} }
     });
@@ -150,7 +166,30 @@ function repairCameras() {
   return fixed;
 }
 
+/* Opaque full-screen surfaces of the page would cover our layer. */
+function clearWallpaper() {
+  const W = innerWidth, H = innerHeight;
+  document.querySelectorAll('body > *, body > * > *, [class*="_root_"], [class*="_layout_"], [class*="_background"], [class*="_wrapper_"]').forEach(e => {
+    if (e.id === LAYER_ID || e.closest("#" + LAYER_ID)) return;
+    const r = e.getBoundingClientRect();
+    if (r.width < W * 0.85 || r.height < H * 0.85) return;
+    const c = getComputedStyle(e);
+    if (parseInt(c.zIndex || "0", 10) > 1000) return;
+    const hasColor = c.backgroundColor && c.backgroundColor !== "rgba(0, 0, 0, 0)";
+    const hasImage = c.backgroundImage && c.backgroundImage !== "none";
+    if (!hasColor && !hasImage) return;
+    if (hasColor) e.style.setProperty("background-color", "transparent", "important");
+    if (hasImage) e.style.setProperty("background-image", "none", "important");
+    e.setAttribute(WALL, "1");
+  });
+}
+
 function healBranding() {
+  document.querySelectorAll(`[${WALL}]`).forEach(el => {
+    el.style.removeProperty("background-color");
+    el.style.removeProperty("background-image");
+    el.removeAttribute(WALL);
+  });
   document.querySelectorAll(`[${MARK}]`).forEach(el => {
     if (el.getAttribute(MARK) === "force") return;
     if (el.querySelector("video, button, a, input, select, textarea, [role=button]")) {
@@ -264,6 +303,11 @@ function restore() {
   stopBand();
   const band = $(BAND_ID);
   if (band) band.remove();
+  document.querySelectorAll(`[${WALL}]`).forEach(el => {
+    el.style.removeProperty("background-color");
+    el.style.removeProperty("background-image");
+    el.removeAttribute(WALL);
+  });
   document.querySelectorAll(`[${MARK}]`).forEach(el => {
     el.style.removeProperty("visibility");
     el.style.removeProperty("opacity");
@@ -276,6 +320,7 @@ function restore() {
 function apply(on) {
   if (!on || !isParty() || !inGame()) { restore(); return; }
   layer(true);
+  clearWallpaper();
   syncBand();
   repairCameras();
   if (BRANDING) { hideBranding(); repairCameras(); }
@@ -314,7 +359,7 @@ function watch() {
     t = setTimeout(() => settings(v => {
       if (!v.enabled || !isParty() || !inGame()) { if ($(LAYER_ID)) restore(); return; }
       if (!$(LAYER_ID)) apply(true);
-      else { syncBand(); healBranding(); repairCameras(); if (BRANDING) { hideBranding(); repairCameras(); } }
+      else { syncBand(); clearWallpaper(); healBranding(); repairCameras(); if (BRANDING) { hideBranding(); repairCameras(); } }
     }), 120);
   }).observe(document.documentElement, { childList: true, subtree: true });
 
