@@ -11,3 +11,7 @@ _test*.html
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# local preview renders
+vorschau*.png
+preview*.png
