@@ -1,11 +1,12 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.4.0";
+const CGL_VER = "0.4.1";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
 const MARK = "data-cgl-hidden";
 const WALL = "data-cgl-wall";
+const PSEUDO = "data-cgl-pseudo";
 const HIDDEN_BRAND = [
   /* dark patterned rail and its wordmark */
   '[class*="_root_aras2_"]',
@@ -200,7 +201,30 @@ function clearWallpaper() {
   });
 }
 
+/* Gradients often sit on ::before / ::after of full-screen wrappers. Inline
+   styles cannot reach those, so mark the element and neutralise it in CSS. */
+const PSEUDO_HOSTS = '[class*="_root_"], [class*="_layout_"], [class*="_wrapper_"], [class*="_background"], [class*="_centerContent_"], [class*="_fade"]';
+
+function clearPseudo() {
+  const W = innerWidth, H = innerHeight;
+  document.querySelectorAll(PSEUDO_HOSTS).forEach(el => {
+    if (el.id && el.id.indexOf("__cgl") === 0) return;
+    if (el.closest("#" + LAYER_ID)) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < W * 0.85 || r.height < H * 0.85) return;
+    ["::before", "::after"].forEach(pe => {
+      let cs;
+      try { cs = getComputedStyle(el, pe); } catch (e) { return; }
+      if (!cs || cs.content === "none") return;
+      const img = cs.backgroundImage && cs.backgroundImage !== "none";
+      const col = cs.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)";
+      if (img || col) el.setAttribute(PSEUDO, "1");
+    });
+  });
+}
+
 function healBranding() {
+  document.querySelectorAll(`[${PSEUDO}]`).forEach(el => el.removeAttribute(PSEUDO));
   document.querySelectorAll(`[${WALL}]`).forEach(el => {
     el.style.removeProperty("background-color");
     el.style.removeProperty("background-image");
@@ -319,6 +343,7 @@ function restore() {
   stopBand();
   const band = $(BAND_ID);
   if (band) band.remove();
+  document.querySelectorAll(`[${PSEUDO}]`).forEach(el => el.removeAttribute(PSEUDO));
   document.querySelectorAll(`[${WALL}]`).forEach(el => {
     el.style.removeProperty("background-color");
     el.style.removeProperty("background-image");
@@ -337,6 +362,7 @@ function apply(on) {
   if (!on || !isParty() || !inGame()) { restore(); return; }
   layer(true);
   clearWallpaper();
+  clearPseudo();
   syncBand();
   repairCameras();
   hideBranding(); repairCameras();
@@ -365,6 +391,7 @@ function settings(cb) {
 }
 
 function run() {
+  setTimeout(() => { if ($(LAYER_ID)) { clearWallpaper(); clearPseudo(); } }, 400);
   document.querySelectorAll("link[data-cgl-theme], #" + THEME_LINK_ID).forEach(l => l.remove());
   THEME = "";
   settings(v => apply(v.enabled));
@@ -377,7 +404,7 @@ function watch() {
     t = setTimeout(() => settings(v => {
       if (!v.enabled || !isParty() || !inGame()) { if ($(LAYER_ID)) restore(); return; }
       if (!$(LAYER_ID)) apply(true);
-      else { syncBand(); clearWallpaper(); healBranding(); repairCameras(); hideBranding(); repairCameras(); }
+      else { syncBand(); clearWallpaper(); clearPseudo(); healBranding(); repairCameras(); hideBranding(); repairCameras(); }
     }), 120);
   }).observe(document.documentElement, { childList: true, subtree: true });
 
@@ -385,7 +412,13 @@ function watch() {
     if (v.enabled) placeBand();
   }));
 
-  setInterval(() => { if ($(LAYER_ID)) repairCameras(); }, 2000);
+  /* Repeated pass: the page re-renders its wrappers and re-creates gradients. */
+  setInterval(() => {
+    if (!$(LAYER_ID)) return;
+    repairCameras();
+    clearWallpaper();
+    clearPseudo();
+  }, 2000);
 
   let last = location.pathname;
   setInterval(() => {

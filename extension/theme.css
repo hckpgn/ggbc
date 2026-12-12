@@ -98,3 +98,12 @@
   background-position: center;
   background-size: contain;
 }
+
+/* Neutralise page gradients that live on pseudo-elements of full-screen
+   wrappers. Declared here because inline styles cannot reach them. */
+[data-cgl-pseudo]::before,
+[data-cgl-pseudo]::after {
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
