@@ -4,6 +4,9 @@ TODO-*.txt
 notes/
 *.local.md
 
+# throwaway test pages
+_test*.html
+
 # OS junk
 .DS_Store
 Thumbs.db
