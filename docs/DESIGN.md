@@ -6,19 +6,24 @@ Design is not final. When it arrives, only `extension/theme.css` changes.
 
 | Variable | Used for | Current |
 |---|---|---|
-| `--cgl-bg-top` | solid top edge, must match the OBS bar | `#05021A` |
-| `--cgl-bg-base` | background below the gradient | `#140F2B` |
+| `--cgl-bg-top` | solid top edge, must match the OBS bar | `#000000` |
+| `--cgl-bg-base` | background below the gradient | `#0B0B0C` |
 | `--cgl-bar-height` | height of the solid top edge | `6%` |
 | `--cgl-bar-fade` | where the gradient ends | `40%` |
-| `--cgl-bg-glow` | depth bottom right | `rgba(90,70,190,.35)` |
+| `--cgl-bg-glow` | depth bottom right | `rgba(255,255,255,.05)` |
 | `--cgl-pattern` | corner dot pattern | `assets/pattern.png` |
-| `--cgl-pattern-opacity` | strength of the pattern | `.30` |
-| `--cgl-accent` | accent colour | `#7C6CE0` |
+| `--cgl-pattern-opacity` | strength of the pattern | `.22` |
+| `--cgl-accent` | accent colour | `#FFFFFF` |
 | `--cgl-text` | text on dark | `#FFFFFF` |
 | `--cgl-band-font-family` | edge label face | `GeoGuessr` |
 | `--cgl-band-tracking` | edge label spacing | `.06em` |
-| `--cgl-hud-blue` | game blue (frames, borders, bars) | `#5336C9` |
-| `--cgl-hud-red` | game red | `#D46687` |
+| `--cgl-hud-blue` | game blue (frames, borders, bars) | open |
+| `--cgl-hud-red` | game red | open |
+
+Current values are matched to the CGL mark, which is black and white only.
+The HUD override block in `theme.css` is commented out: one colour per side has
+to come from the final design, two identical values would make both teams look
+the same. Enable the block and fill both tokens when the colours are known.
 
 Default edge label size and opacity are set in the popup, not in CSS.
 

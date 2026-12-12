@@ -1,25 +1,26 @@
-/* All design values. Placeholders until the CGL design is final.
+/* All design values. Currently matched to the CGL mark, which is black and
+   white only. Replace once the league design is final.
    skin.js reads variables only, it contains no colours. */
 
 :root,
 html {
-  /* background */
-  --cgl-bg-top: #05021A;              /* must equal the OBS bar colour */
-  --cgl-bg-base: #140F2B;
+  /* background, monochrome like the mark */
+  --cgl-bg-top: #000000;              /* must equal the OBS bar colour */
+  --cgl-bg-base: #0B0B0C;
   --cgl-bar-height: 6%;
   --cgl-bar-fade: 40%;
-  --cgl-bg-glow: rgba(90, 70, 190, .35);
+  --cgl-bg-glow: rgba(255, 255, 255, .05);
 
   /* corner pattern */
   --cgl-pattern: url("assets/pattern.png");
   --cgl-pattern-size: 90vmax;
-  --cgl-pattern-opacity: .30;
+  --cgl-pattern-opacity: .22;
   --cgl-pattern-speed: 240s;
   --cgl-pattern-speed-alt: 300s;
 
   /* accent, text */
-  --cgl-accent: #7C6CE0;
-  --cgl-accent-soft: rgba(124, 108, 224, .18);
+  --cgl-accent: #FFFFFF;
+  --cgl-accent-soft: rgba(255, 255, 255, .12);
   --cgl-text: #FFFFFF;
 
   /* edge label */
@@ -31,21 +32,25 @@ html {
   --cgl-band-opacity: 1;              /* overridden by popup */
   --cgl-band-color: var(--cgl-text);
 
-  /* GeoGuessr HUD tokens: drives camera frames, field borders, bars, damage */
-  --cgl-hud-blue: #5336C9;
-  --cgl-hud-red: #D46687;
+  /* GeoGuessr HUD tokens: drives camera frames, field borders, bars, damage.
+     Left empty on purpose: the league mark is black and white, one colour per
+     side has to come from the final design. */
+  --cgl-hud-blue: #FFFFFF;
+  --cgl-hud-red: #FFFFFF;
 
   /* layers */
   --cgl-z-layer: -1;
   --cgl-z-band: 5;
 }
 
-/* Comment out to keep the game's own HUD colours. */
+/* Disabled until the design defines one colour per side. Two identical values
+   would make both teams look the same.
 :root,
 html {
   --ds-color-blue-50: var(--cgl-hud-blue) !important;
   --ds-color-red-50: var(--cgl-hud-red) !important;
 }
+*/
 
 #__cgl_bg {
   position: fixed !important;
