@@ -1,0 +1,34 @@
+/* Neutral — black and white reference theme. */
+
+:root,
+html {
+  --cgl-bg-top: #000000;
+  --cgl-bg-base: #0B0B0C;
+  --cgl-bar-height: 6%;
+  --cgl-bar-fade: 40%;
+  --cgl-bg-glow: rgba(255, 255, 255, .05);
+
+  --cgl-pattern: url("../assets/pattern.png");
+  --cgl-pattern-size: 90vmax;
+  --cgl-pattern-opacity: .22;
+  --cgl-pattern-speed: 240s;
+  --cgl-pattern-speed-alt: 300s;
+
+  --cgl-accent: #FFFFFF;
+  --cgl-accent-soft: rgba(255, 255, 255, .12);
+  --cgl-text: #FFFFFF;
+
+  --cgl-band-font-family: GeoGuessr, "Segoe UI", Arial, sans-serif;
+  --cgl-band-font-weight: 900;
+  --cgl-band-font-style: italic;
+  --cgl-band-tracking: .06em;
+  --cgl-band-size: 42px;
+  --cgl-band-opacity: 1;
+  --cgl-band-color: var(--cgl-text);
+
+  --cgl-hud-blue: #FFFFFF;
+  --cgl-hud-red: #FFFFFF;
+
+  --cgl-z-layer: -1;
+  --cgl-z-band: 5;
+}

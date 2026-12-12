@@ -1,6 +1,7 @@
 # Design handover
 
-Design is not final. When it arrives, only `extension/theme.css` changes.
+The values below belong to the CGL theme, `extension/themes/cgl.css`. A new look
+is a new theme file, not a change to the extension.
 
 ## Values to fill in
 

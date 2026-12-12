@@ -11,6 +11,7 @@ const bandOpRange = $("bandOpRange");
 const bandGear = $("bandGear");
 const bandPanel = $("bandPanel");
 const bandRow = $("bandRow");
+const themeSel = $("theme");
 const dbgToggle = $("dbgToggle");
 const dbgWrap = $("dbgWrap");
 const debugBox = $("debug");
@@ -19,6 +20,7 @@ const copyDebug = $("copyDebug");
 const DEFAULTS = {
   enabled: true,
   branding: true,
+  theme: "cgl",
   bandOn: false,
   bandA: "",
   bandB: "",
@@ -29,9 +31,25 @@ const DEFAULTS = {
 
 const num = (v, lo, hi, fallback) => Math.max(lo, Math.min(hi, Number(v) || fallback));
 
+/* Themes come from themes/index.json, so adding a theme needs no code change. */
+fetch(chrome.runtime.getURL("themes/index.json"))
+  .then(r => r.json())
+  .then(list => {
+    themeSel.innerHTML = "";
+    list.forEach(t => {
+      const o = document.createElement("option");
+      o.value = t.id;
+      o.textContent = t.name || t.id;
+      themeSel.appendChild(o);
+    });
+    chrome.storage.local.get({ theme: "cgl" }, v => { themeSel.value = v.theme || "cgl"; });
+  })
+  .catch(() => { themeSel.innerHTML = "<option value='cgl'>CGL Blue</option>"; });
+
 chrome.storage.local.get(DEFAULTS, v => {
   on.checked = !!v.enabled;
   branding.checked = v.branding !== false;
+  themeSel.value = v.theme || "cgl";
   bandOn.checked = !!v.bandOn;
   bandA.value = v.bandA || "";
   bandB.value = v.bandB || "";
@@ -48,6 +66,7 @@ function save() {
     chrome.storage.local.set({
       enabled: on.checked,
       branding: branding.checked,
+      theme: themeSel.value || "cgl",
       bandOn: bandOn.checked,
       bandA: bandA.value.trim(),
       bandB: bandB.value.trim(),
@@ -58,7 +77,7 @@ function save() {
   }, 250);
 }
 
-[on, branding, bandOn].forEach(el => el.addEventListener("change", save));
+[on, branding, bandOn, themeSel].forEach(el => el.addEventListener("change", save));
 [bandA, bandB, bandEvery, bandSize].forEach(el => el.addEventListener("input", save));
 
 bandOpRange.addEventListener("input", () => { bandOpacity.value = bandOpRange.value; save(); });
@@ -101,6 +120,7 @@ async function check() {
       (d.scripts > 1 ? "  WARNING: " + d.scripts + "x loaded, reload the tab" : ""));
     out += line("overlay", d.layer ? "on" : "off") .replace("\n", "  ") 
       + "game " + (d.game ? "detected" : "not detected") + "\n";
+    out += line("theme", d.theme);
     out += line("motion", d.motion + " / tab " + d.visibility);
     out += line("label", d.band
       ? d.band.text + " | " + d.band.size + " | opacity " + d.band.opacity + "% | stamp " + d.band.stamp

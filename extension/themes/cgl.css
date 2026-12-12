@@ -1,0 +1,48 @@
+/* CGL Blue — taken from the league mark (#0F3099). */
+
+:root,
+html {
+  /* background */
+  --cgl-bg-top: #000000;              /* must equal the OBS bar colour */
+  --cgl-bg-base: #050A26;
+  --cgl-bar-height: 6%;
+  --cgl-bar-fade: 40%;
+  --cgl-bg-glow: rgba(15, 48, 153, .55);
+
+  /* corner pattern */
+  --cgl-pattern: url("../assets/pattern.png");
+  --cgl-pattern-size: 90vmax;
+  --cgl-pattern-opacity: .26;
+  --cgl-pattern-speed: 240s;
+  --cgl-pattern-speed-alt: 300s;
+
+  /* accent, text */
+  --cgl-accent: #2D53D6;
+  --cgl-accent-soft: rgba(45, 83, 214, .22);
+  --cgl-text: #FFFFFF;
+
+  /* edge label */
+  --cgl-band-font-family: GeoGuessr, "Segoe UI", Arial, sans-serif;
+  --cgl-band-font-weight: 900;
+  --cgl-band-font-style: italic;
+  --cgl-band-tracking: .06em;
+  --cgl-band-size: 42px;              /* overridden by popup */
+  --cgl-band-opacity: 1;              /* overridden by popup */
+  --cgl-band-color: var(--cgl-text);
+
+  /* GeoGuessr HUD tokens. One colour per side, so leave off until defined. */
+  --cgl-hud-blue: #2D53D6;
+  --cgl-hud-red: #D46687;
+
+  /* layers */
+  --cgl-z-layer: -1;
+  --cgl-z-band: 5;
+}
+
+/* Enable once both sides have their own colour.
+:root,
+html {
+  --ds-color-blue-50: var(--cgl-hud-blue) !important;
+  --ds-color-red-50: var(--cgl-hud-red) !important;
+}
+*/

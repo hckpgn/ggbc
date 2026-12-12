@@ -14,14 +14,22 @@ Base template. Design (colours, background, shapes) is not final and lives in
 
 ```
 extension/manifest.json   MV3, injects theme.css then skin.js
-extension/theme.css       all design values as CSS variables
-extension/skin.js         layers, edge label, camera guard, diagnostics
-extension/popup.html/js   UI and debug report
-extension/assets/         dot pattern
+extension/theme.css       structure only, driven by variables
+extension/themes/         one CSS file per look, plus index.json
+extension/skin.js         layers, theme loading, edge label, camera guard
+extension/popup.html/js   UI, theme picker, debug report
+extension/assets/         dot pattern, league mark
 extension/icons/          extension icons
-docs/DESIGN.md            values to replace when the design lands
+docs/THEMES.md            how to add and swap themes
+docs/DESIGN.md            values of the CGL theme
 docs/LESSONS.md           constraints that matter
 ```
+
+## Themes
+
+One extension, many looks: `extension/themes/<id>.css` holds only variables,
+`theme.css` holds the structure. Add a file, list it in `themes/index.json`,
+pick it in the popup. See `docs/THEMES.md`.
 
 ## Rules
 

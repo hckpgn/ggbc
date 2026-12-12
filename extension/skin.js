@@ -1,8 +1,9 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.1.0";
+const CGL_VER = "0.2.0";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
+const THEME_LINK_ID = "__cgl_theme_css";
 const MARK = "data-cgl-hidden";
 const HIDDEN_BRAND = [
   '[class*="_root_aras2_"]',
@@ -17,6 +18,7 @@ const HIDDEN_BRAND = [
 
 let BAND = { on: false, a: "", b: "", every: 6, size: 42, opacity: 1, flip: false, timer: null };
 let BRANDING = true;
+let THEME = "cgl";
 try {
   window.__cglScripts = (window.__cglScripts || 0) + 1;
   window.__cglBand = BAND;
@@ -28,6 +30,22 @@ const isParty = () =>
   !!document.querySelector('[class*="_camWrapper_"], [class*="_playerCamWrapper_"]');
 const inGame = () =>
   !!document.querySelector('[class*="_root_sprgb_"], [class*="_camWrapper_"], [class*="_playerViews_"]');
+
+/* ---------- theme ---------- */
+
+/* Theme files hold variables only; theme.css holds the structure. */
+function applyTheme(id) {
+  THEME = (id || "cgl").replace(/[^a-z0-9_-]/gi, "") || "cgl";
+  const href = chrome.runtime.getURL("themes/" + THEME + ".css");
+  let link = $(THEME_LINK_ID);
+  if (!link) {
+    link = document.createElement("link");
+    link.id = THEME_LINK_ID;
+    link.rel = "stylesheet";
+    (document.head || document.documentElement).appendChild(link);
+  }
+  if (link.getAttribute("href") !== href) link.setAttribute("href", href);
+}
 
 /* ---------- layers ---------- */
 
@@ -230,6 +248,7 @@ function settings(cb) {
   chrome.storage.local.get({
     enabled: true,
     branding: true,
+    theme: "cgl",
     bandOn: false,
     bandA: "",
     bandB: "",
@@ -238,6 +257,7 @@ function settings(cb) {
     bandOpacity: 100
   }, v => {
     BRANDING = v.branding !== false;
+    applyTheme(v.theme);
     BAND.on = !!v.bandOn;
     BAND.a = (v.bandA || "").trim();
     BAND.b = (v.bandB || "").trim();
@@ -319,6 +339,7 @@ window.__cglDebug = function () {
     game: inGame(),
     scripts: window.__cglScripts || 0,
     version: CGL_VER,
+    theme: THEME,
     motion: matchMedia("(prefers-reduced-motion: reduce)").matches
       ? "reduced" : matchMedia("(prefers-reduced-motion: no-preference)").matches ? "normal" : "unknown",
     visibility: document.visibilityState,

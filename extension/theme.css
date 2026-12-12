@@ -1,56 +1,5 @@
-/* All design values. Currently matched to the CGL mark, which is black and
-   white only. Replace once the league design is final.
-   skin.js reads variables only, it contains no colours. */
-
-:root,
-html {
-  /* background, monochrome like the mark */
-  --cgl-bg-top: #000000;              /* must equal the OBS bar colour */
-  --cgl-bg-base: #0B0B0C;
-  --cgl-bar-height: 6%;
-  --cgl-bar-fade: 40%;
-  --cgl-bg-glow: rgba(255, 255, 255, .05);
-
-  /* corner pattern */
-  --cgl-pattern: url("assets/pattern.png");
-  --cgl-pattern-size: 90vmax;
-  --cgl-pattern-opacity: .22;
-  --cgl-pattern-speed: 240s;
-  --cgl-pattern-speed-alt: 300s;
-
-  /* accent, text */
-  --cgl-accent: #FFFFFF;
-  --cgl-accent-soft: rgba(255, 255, 255, .12);
-  --cgl-text: #FFFFFF;
-
-  /* edge label */
-  --cgl-band-font-family: GeoGuessr, "Segoe UI", Arial, sans-serif;
-  --cgl-band-font-weight: 900;
-  --cgl-band-font-style: italic;
-  --cgl-band-tracking: .06em;
-  --cgl-band-size: 42px;              /* overridden by popup */
-  --cgl-band-opacity: 1;              /* overridden by popup */
-  --cgl-band-color: var(--cgl-text);
-
-  /* GeoGuessr HUD tokens: drives camera frames, field borders, bars, damage.
-     Left empty on purpose: the league mark is black and white, one colour per
-     side has to come from the final design. */
-  --cgl-hud-blue: #FFFFFF;
-  --cgl-hud-red: #FFFFFF;
-
-  /* layers */
-  --cgl-z-layer: -1;
-  --cgl-z-band: 5;
-}
-
-/* Disabled until the design defines one colour per side. Two identical values
-   would make both teams look the same.
-:root,
-html {
-  --ds-color-blue-50: var(--cgl-hud-blue) !important;
-  --ds-color-red-50: var(--cgl-hud-red) !important;
-}
-*/
+/* Structure only. Colours and sizes come from a theme file in themes/.
+   Load order: theme.css (this file), then the selected theme, then skin.js. */
 
 #__cgl_bg {
   position: fixed !important;

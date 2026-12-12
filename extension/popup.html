@@ -21,6 +21,9 @@
     border-radius:50%;background:#0B0B0C;transition:transform .15s}
   input[type=checkbox]:checked::after{transform:translateX(19px)}
 
+  select{appearance:none;flex:0 0 auto;padding:6px 10px;border-radius:6px;border:1px solid #2A2A2E;
+    background:#141417;color:#F2F2F3;font:600 12px/1 "Segoe UI",sans-serif;cursor:pointer;max-width:150px}
+  select:focus{outline:none;border-color:#FFFFFF}
   .gear{background:none;border:0;padding:4px;margin:0 2px 0 auto;flex:0 0 auto;color:#8A8A8A;cursor:pointer;
         display:flex;align-items:center;border-radius:6px;transition:color .15s,background .15s,transform .18s}
   .gear:hover{color:#FFFFFF;background:#242428}
@@ -82,6 +85,12 @@
     <span><b>Hide game branding</b></span>
     <input id="branding" type="checkbox">
   </label>
+
+  <div class="sw" id="themeRow">
+    <span><b>Theme</b></span>
+    <select id="theme" title="Theme">
+    </select>
+  </div>
 
   <div class="sw" id="bandRow">
     <span><b>Edge label</b></span>
