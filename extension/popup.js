@@ -1,6 +1,5 @@
 const $ = id => document.getElementById(id);
 const on = $("on");
-const branding = $("branding");
 const bandOn = $("bandOn");
 const bandA = $("bandA");
 const bandB = $("bandB");
@@ -19,7 +18,6 @@ const copyDebug = $("copyDebug");
 
 const DEFAULTS = {
   enabled: true,
-  branding: true,
   theme: "cgl",
   bandOn: false,
   bandA: "",
@@ -48,7 +46,6 @@ fetch(chrome.runtime.getURL("themes/index.json"))
 
 chrome.storage.local.get(DEFAULTS, v => {
   on.checked = !!v.enabled;
-  branding.checked = v.branding !== false;
   themeSel.value = v.theme || "cgl";
   bandOn.checked = !!v.bandOn;
   bandA.value = v.bandA || "";
@@ -65,7 +62,6 @@ function save() {
   saveT = setTimeout(() => {
     chrome.storage.local.set({
       enabled: on.checked,
-      branding: branding.checked,
       theme: themeSel.value || "cgl",
       bandOn: bandOn.checked,
       bandA: bandA.value.trim(),
@@ -77,7 +73,7 @@ function save() {
   }, 250);
 }
 
-[on, branding, bandOn, themeSel].forEach(el => el.addEventListener("change", save));
+[on, bandOn, themeSel].forEach(el => el.addEventListener("change", save));
 themeSel.addEventListener("change", save);
 [bandA, bandB, bandEvery, bandSize].forEach(el => el.addEventListener("input", save));
 

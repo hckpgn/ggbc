@@ -1,6 +1,6 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.3.0";
+const CGL_VER = "0.3.1";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
@@ -16,7 +16,6 @@ const HIDDEN_BRAND = [
   '[class*="_wordmark_"]',
   '[class*="_logoImage_"]',
   '[class*="_logoBackground_"]',
-  '[class*="_logo_"]',
   /* friend list and side rails */
   'aside[class*="_sidebar_"]',
   '[class*="_friendsList_"]',
@@ -25,11 +24,8 @@ const HIDDEN_BRAND = [
   '[class*="_sideRail_"]',
   '[class*="_iconRail_"]',
   '[class*="_rightRail_"]',
-  /* backdrop */
-  '[class*="_root_14ood_"]',
-  '[class*="_fadeContainer_"]',
-  '[class*="_root_x47pz_"]',
-  '[class*="_backgroundParty_"]'
+  /* Backdrops are handled by clearWallpaper, which only clears colours.
+     Hiding a full-screen wrapper is what killed the game earlier. */
 ];
 
 /* Images whose source or alt names GeoGuessr, plus the link around them. */
@@ -43,7 +39,6 @@ function hideLogoImages() {
 }
 
 let BAND = { on: false, a: "", b: "", every: 6, size: 42, opacity: 1, flip: false, timer: null };
-let BRANDING = true;
 let THEME = "cgl";
 try {
   window.__cglScripts = (window.__cglScripts || 0) + 1;
@@ -104,6 +99,10 @@ function cams() {
 /* Nothing containing a video may be hidden, cameras would freeze. */
 function hide(el, force) {
   if (!el || el.tagName === "VIDEO" || el.hasAttribute(MARK)) return false;
+  /* Refuse anything spanning most of the screen in both directions: that is
+     the game surface, not branding. Narrow rails and side panels stay allowed. */
+  const box = el.getBoundingClientRect && el.getBoundingClientRect();
+  if (box && box.width > innerWidth * 0.6 && box.height > innerHeight * 0.6) return false;
   if (el.querySelector && el.querySelector("video")) return false;
   /* Never hide a container that holds camera tiles, even without a video
      (lobby draws avatars on canvas). */
@@ -323,13 +322,12 @@ function apply(on) {
   clearWallpaper();
   syncBand();
   repairCameras();
-  if (BRANDING) { hideBranding(); repairCameras(); }
+  hideBranding(); repairCameras();
 }
 
 function settings(cb) {
   chrome.storage.local.get({
     enabled: true,
-    branding: true,
     theme: "cgl",
     bandOn: false,
     bandA: "",
@@ -338,7 +336,6 @@ function settings(cb) {
     bandSize: 42,
     bandOpacity: 100
   }, v => {
-    BRANDING = v.branding !== false;
     applyTheme(v.theme);
     BAND.on = !!v.bandOn;
     BAND.a = (v.bandA || "").trim();
@@ -359,7 +356,7 @@ function watch() {
     t = setTimeout(() => settings(v => {
       if (!v.enabled || !isParty() || !inGame()) { if ($(LAYER_ID)) restore(); return; }
       if (!$(LAYER_ID)) apply(true);
-      else { syncBand(); clearWallpaper(); healBranding(); repairCameras(); if (BRANDING) { hideBranding(); repairCameras(); } }
+      else { syncBand(); clearWallpaper(); healBranding(); repairCameras(); hideBranding(); repairCameras(); }
     }), 120);
   }).observe(document.documentElement, { childList: true, subtree: true });
 
