@@ -1,6 +1,6 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.4.3";
+const CGL_VER = "0.4.4";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
@@ -36,11 +36,17 @@ const HIDDEN_BACKDROP = [
   '[class*="_backgroundParty_"]'
 ];
 
-/* Images whose source or alt names GeoGuessr, plus the link around them. */
+/* Only the file name and the alt text count. Testing the whole URL used to
+   match every image, because they are all served from www.geoguessr.com. */
 function hideLogoImages() {
   document.querySelectorAll("img").forEach(img => {
-    const sig = (img.getAttribute("src") || "") + " " + (img.getAttribute("alt") || "");
-    if (!/logo|geoguessr|wordmark/i.test(sig)) return;
+    const src = img.getAttribute("src") || "";
+    if (/^data:/i.test(src)) return;
+    if (img.closest('[class*="_camWrapper_"], [class*="_playerCamWrapper_"]')) return;
+    const alt = img.getAttribute("alt") || "";
+    const file = src.split("?")[0].split("/").pop() || "";
+    const isLogo = /(^|[-_.])(logo|wordmark)([-_.]|$)/i.test(file) || /logo|wordmark/i.test(alt);
+    if (!isLogo) return;
     const box = img.closest("a") || img.parentElement || img;
     hide(box, true);
   });
