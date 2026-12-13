@@ -1,6 +1,6 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.4.4";
+const CGL_VER = "0.4.5";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
@@ -27,13 +27,36 @@ const HIDDEN_BRAND = [
   '[class*="_rightRail_"]',
 ];
 
+/* Large layers that hold nothing but artwork: no image, canvas, video, frame,
+   control or text. Catches renamed decorative wrappers after game updates. */
+function sweepDeco() {
+  document.body.querySelectorAll("div, svg, picture, section").forEach(el => {
+    if (el.closest("#" + LAYER_ID) || el.hasAttribute(MARK)) return;
+    if (el.closest('[class*="_camWrapper_"]')) return;
+    if (el.querySelector("img, canvas, video, iframe, button, input, a, [contenteditable]")) return;
+    if ((el.textContent || "").trim().length > 2) return;
+    const box = el.getBoundingClientRect();
+    if (box.width < innerWidth * 0.5 || box.height < innerHeight * 0.5) return;
+    const css = getComputedStyle(el);
+    const painted = css.backgroundImage !== "none" || el.tagName.toLowerCase() === "svg";
+    if (!painted) return;
+    el.style.setProperty("visibility", "hidden", "important");
+    el.setAttribute(MARK, "deco");
+  });
+}
+
 /* Pure backdrops. Allowed to be full-screen; the camera guard still protects
    anything that actually holds the game. */
 const HIDDEN_BACKDROP = [
   '[class*="_root_14ood_"]',
   '[class*="_fadeContainer_"]',
   '[class*="_root_x47pz_"]',
-  '[class*="_backgroundParty_"]'
+  '[class*="_backgroundParty_"]',
+  /* Purple artwork layer: the SVG pattern and its fade sit inside the wrapper,
+     so clearing the wrapper's background leaves both of them visible. */
+  '[class*="_root_aras2_"]',
+  '[class*="_pattern_aras2_"]',
+  '[class*="_fadeGradient_"]'
 ];
 
 /* Only the file name and the alt text count. Testing the whole URL used to
@@ -151,6 +174,8 @@ function hideBranding() {
       if (hide(e, true)) e.setAttribute(MARK, "force");
     })
   );
+  sweepDeco();
+
   HIDDEN_BACKDROP.forEach(sel =>
     document.querySelectorAll(sel).forEach(e => { if (hide(e, true, true)) e.setAttribute(MARK, "force"); })
   );
