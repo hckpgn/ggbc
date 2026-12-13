@@ -1,6 +1,6 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.4.6";
+const CGL_VER = "0.4.7";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
@@ -40,6 +40,19 @@ html, body { background: transparent !important; background-image: none !importa
 aside[class*="_sidebar"], [class*="_sidebar_"], [class*="_sidebarContent_"],
 [class*="_primaryPanel_"], [class*="_secondaryPanel_"], [class*="_socialHub"] {
   display: none !important;
+}
+/* Layout shells paint the purple gradient from their stylesheet. They hold the
+   game, so they are made transparent instead of hidden. */
+[class*="_layout_"], [class*="_main_"], [class*="_chrome_"], [class*="_page_"],
+[class*="_app_"], [class*="_scaledRoot_"] {
+  background: transparent !important;
+  background-image: none !important;
+}
+[class*="_layout_"]::before, [class*="_layout_"]::after,
+[class*="_main_"]::before, [class*="_main_"]::after,
+[class*="_chrome_"]::before, [class*="_chrome_"]::after {
+  background: none !important;
+  background-image: none !important;
 }`;
 
 function killCss() {
@@ -48,6 +61,24 @@ function killCss() {
   st.id = KILL_ID;
   st.textContent = KILL_CSS;
   (document.head || document.documentElement).appendChild(st);
+}
+
+/* Big containers that paint a background but hold no media: strip the paint
+   so our layer shows through, without hiding the game inside them. */
+function clearBigBackgrounds() {
+  document.querySelectorAll("div, main, section, footer, aside").forEach(el => {
+    if (el.closest("#" + LAYER_ID) || el.hasAttribute(MARK)) return;
+    if (el.closest('[class*="_camWrapper_"]')) return;
+    if (el.querySelector("img, canvas, video, iframe, svg")) return;
+    const box = el.getBoundingClientRect();
+    if (box.width < innerWidth * 0.6 || box.height < innerHeight * 0.4) return;
+    const css = getComputedStyle(el);
+    const painted = css.backgroundColor !== "rgba(0, 0, 0, 0)" || css.backgroundImage !== "none";
+    if (!painted) return;
+    el.style.setProperty("background", "transparent", "important");
+    el.style.setProperty("background-image", "none", "important");
+    el.setAttribute(MARK, "wall");
+  });
 }
 
 /* Large layers that hold nothing but artwork: no image, canvas, video, frame,
@@ -198,6 +229,7 @@ function hideBranding() {
     })
   );
   killCss();
+  clearBigBackgrounds();
   sweepDeco();
 
   HIDDEN_BACKDROP.forEach(sel =>
