@@ -3,7 +3,7 @@
 
 /* The page's own background would cover the layer, which sits behind it.
    This is the rule the HSMW build had and this template was missing. */
-html, body {
+html[data-cgl-on], body[data-cgl-on] {
   background: transparent !important;
   background-image: none !important;
 }
@@ -21,47 +21,6 @@ html, body {
       var(--cgl-bg-top, #000) var(--cgl-bar-height, 6%),
       transparent var(--cgl-bar-fade, 40%)),
     radial-gradient(90% 80% at 100% 110%, var(--cgl-bg-glow, rgba(15,48,153,.55)) 0%, transparent 70%) !important;
-}
-
-/* Disc centre sits on the screen corner, so one quarter shows. */
-#__cgl_bg .__cgl_disc {
-  position: absolute;
-  width: var(--cgl-pattern-size);
-  height: var(--cgl-pattern-size);
-  border-radius: 50%;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: var(--cgl-pattern-opacity);
-  animation: __cgl_spin var(--cgl-pattern-speed) linear infinite;
-}
-
-#__cgl_bg .__cgl_disc > i {
-  position: absolute;
-  inset: 0;
-  display: block;
-  background-image: var(--cgl-pattern);
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-
-#__cgl_bg .__cgl_disc.__r {
-  animation-direction: reverse;
-  animation-duration: var(--cgl-pattern-speed-alt);
-}
-
-#__cgl_bg .__cgl_d1 {
-  left: calc(var(--cgl-pattern-size) / -2);
-  bottom: calc(var(--cgl-pattern-size) / -2);
-}
-
-#__cgl_bg .__cgl_d2 {
-  right: calc(var(--cgl-pattern-size) / -2);
-  top: calc(var(--cgl-pattern-size) / -2);
-}
-
-@keyframes __cgl_spin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
 }
 
 /* Edge label: reads bottom to top. */

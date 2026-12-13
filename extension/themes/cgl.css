@@ -9,13 +9,6 @@ html {
   --cgl-bar-fade: 40%;
   --cgl-bg-glow: rgba(15, 48, 153, .55);
 
-  /* corner pattern */
-  --cgl-pattern: url("../assets/pattern.png");
-  --cgl-pattern-size: 90vmax;
-  --cgl-pattern-opacity: .26;
-  --cgl-pattern-speed: 240s;
-  --cgl-pattern-speed-alt: 300s;
-
   /* accent, text */
   --cgl-accent: #2D53D6;
   --cgl-accent-soft: rgba(45, 83, 214, .22);

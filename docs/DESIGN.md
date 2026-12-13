@@ -12,8 +12,6 @@ is a new theme file, not a change to the extension.
 | `--cgl-bar-height` | height of the solid top edge | `6%` |
 | `--cgl-bar-fade` | where the gradient ends | `40%` |
 | `--cgl-bg-glow` | depth bottom right | `rgba(255,255,255,.05)` |
-| `--cgl-pattern` | corner dot pattern | `assets/pattern.png` |
-| `--cgl-pattern-opacity` | strength of the pattern | `.22` |
 | `--cgl-accent` | accent colour | `#FFFFFF` |
 | `--cgl-text` | text on dark | `#FFFFFF` |
 | `--cgl-band-font-family` | edge label face | `GeoGuessr` |
@@ -31,8 +29,6 @@ Default edge label size and opacity are set in the popup, not in CSS.
 ## Constraints
 
 - `--cgl-bg-top` equals the OBS bar colour. A mismatch shows as a seam.
-- Provide the pattern as a square PNG with transparency. It is placed in the
-  corners, centre on the screen corner, one quarter visible.
 - Two HUD colours only. Both are used by the game for camera frames, field
   borders, bars and damage layers. Pick values with enough separation so the
   two sides stay readable.

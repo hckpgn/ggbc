@@ -8,12 +8,6 @@ html {
   --cgl-bar-fade: 40%;
   --cgl-bg-glow: rgba(255, 255, 255, .05);
 
-  --cgl-pattern: url("../assets/pattern.png");
-  --cgl-pattern-size: 90vmax;
-  --cgl-pattern-opacity: .22;
-  --cgl-pattern-speed: 240s;
-  --cgl-pattern-speed-alt: 300s;
-
   --cgl-accent: #FFFFFF;
   --cgl-accent-soft: rgba(255, 255, 255, .12);
   --cgl-text: #FFFFFF;

@@ -1,6 +1,6 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.4.8";
+const CGL_VER = "0.4.9";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
@@ -181,16 +181,9 @@ function applyTheme(id) {
 
 function layer(on) {
   let el = $(LAYER_ID);
-  if (on && el && !el.querySelector(".__cgl_disc")) { el.remove(); el = null; }
   if (on && !el) {
     el = document.createElement("div");
     el.id = LAYER_ID;
-    for (const cls of ["__cgl_d1", "__cgl_d2 __r"]) {
-      const d = document.createElement("div");
-      d.className = "__cgl_disc " + cls;
-      d.appendChild(document.createElement("i"));
-      el.appendChild(d);
-    }
     const host = document.body || document.documentElement;
     host.insertBefore(el, host.firstChild);
   }
@@ -451,11 +444,17 @@ function restore() {
     el.style.removeProperty("pointer-events");
     el.removeAttribute(MARK);
   });
+  /* The kill sheet also makes the page transparent. Leaving it in place after
+     switching off leaves a white page, so it has to go with the layer. */
+  const sheet = document.getElementById(KILL_ID);
+  if (sheet) sheet.remove();
+  document.documentElement.removeAttribute("data-cgl-on");
   layer(false);
 }
 
 function apply(on) {
   if (!on || !isParty() || !inGame()) { restore(); return; }
+  document.documentElement.setAttribute("data-cgl-on", "1");
   layer(true);
   clearWallpaper();
   clearPseudo();

@@ -18,7 +18,7 @@ extension/theme.css       structure only, driven by variables
 extension/themes/         one CSS file per look, plus index.json
 extension/skin.js         layers, theme loading, edge label, camera guard
 extension/popup.html/js   UI, theme picker, debug report
-extension/assets/         dot pattern, league mark
+extension/assets/         league mark
 extension/icons/          extension icons
 docs/THEMES.md            how to add and swap themes
 docs/DESIGN.md            values of the CGL theme
