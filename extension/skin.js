@@ -1,6 +1,6 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.4.7";
+const CGL_VER = "0.4.8";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
@@ -43,8 +43,9 @@ aside[class*="_sidebar"], [class*="_sidebar_"], [class*="_sidebarContent_"],
 }
 /* Layout shells paint the purple gradient from their stylesheet. They hold the
    game, so they are made transparent instead of hidden. */
-[class*="_layout_"], [class*="_main_"], [class*="_chrome_"], [class*="_page_"],
-[class*="_app_"], [class*="_scaledRoot_"] {
+main, [class*="_layout_"], [class*="_main_"], [class*="_chrome_"], [class*="_page_"],
+[class*="_app_"], [class*="_scaledRoot_"], [class*="_root_2pi8c_"],
+[class*="_background_"] {
   background: transparent !important;
   background-image: none !important;
 }
@@ -323,11 +324,8 @@ function clearPseudo() {
 
 function healBranding() {
   document.querySelectorAll(`[${PSEUDO}]`).forEach(el => el.removeAttribute(PSEUDO));
-  document.querySelectorAll(`[${WALL}]`).forEach(el => {
-    el.style.removeProperty("background-color");
-    el.style.removeProperty("background-image");
-    el.removeAttribute(WALL);
-  });
+  /* Wall markers stay: stripping them here brought the purple back on every
+     repaint, and the band switch repaints the page every few seconds. */
   document.querySelectorAll(`[${MARK}]`).forEach(el => {
     if (el.getAttribute(MARK) === "force") return;
     if (el.querySelector("video, button, a, input, select, textarea, [role=button]")) {
@@ -500,7 +498,8 @@ function watch() {
   new MutationObserver(() => {
     clearTimeout(t);
     t = setTimeout(() => settings(v => {
-      if (!v.enabled || !isParty() || !inGame()) { if ($(LAYER_ID)) restore(); return; }
+      if (!v.enabled || !isParty()) { if ($(LAYER_ID)) restore(); return; }
+      if (!inGame()) return;
       if (!$(LAYER_ID)) apply(true);
       else { syncBand(); clearWallpaper(); clearPseudo(); healBranding(); repairCameras(); hideBranding(); repairCameras(); }
     }), 120);
@@ -576,6 +575,8 @@ window.__cglDebug = function () {
       ? "reduced" : matchMedia("(prefers-reduced-motion: no-preference)").matches ? "normal" : "unknown",
     visibility: document.visibilityState,
     band: bandInfo,
+    walls: document.querySelectorAll(`[${WALL}]`).length,
+    hidden: document.querySelectorAll(`[${MARK}]`).length,
     tiles
   };
 };
