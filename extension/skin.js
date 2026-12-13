@@ -1,6 +1,6 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.4.5";
+const CGL_VER = "0.4.6";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
@@ -26,6 +26,29 @@ const HIDDEN_BRAND = [
   '[class*="_iconRail_"]',
   '[class*="_rightRail_"]',
 ];
+
+/* A stylesheet outlives the nodes: the page remounts its background layers,
+   which drops inline styles, so the rules have to come from CSS. */
+const KILL_ID = "__cgl_kill";
+const KILL_CSS = `
+html, body { background: transparent !important; background-image: none !important; }
+[class*="_root_14ood_"], [class*="_fadeContainer_"], [class*="_root_x47pz_"],
+[class*="_backgroundParty_"], [class*="_root_aras2_"], [class*="_pattern_aras2_"],
+[class*="_fadeGradient_aras2_"], [class*="_root_q84om_"] {
+  visibility: hidden !important;
+}
+aside[class*="_sidebar"], [class*="_sidebar_"], [class*="_sidebarContent_"],
+[class*="_primaryPanel_"], [class*="_secondaryPanel_"], [class*="_socialHub"] {
+  display: none !important;
+}`;
+
+function killCss() {
+  if (document.getElementById(KILL_ID)) return;
+  const st = document.createElement("style");
+  st.id = KILL_ID;
+  st.textContent = KILL_CSS;
+  (document.head || document.documentElement).appendChild(st);
+}
 
 /* Large layers that hold nothing but artwork: no image, canvas, video, frame,
    control or text. Catches renamed decorative wrappers after game updates. */
@@ -174,6 +197,7 @@ function hideBranding() {
       if (hide(e, true)) e.setAttribute(MARK, "force");
     })
   );
+  killCss();
   sweepDeco();
 
   HIDDEN_BACKDROP.forEach(sel =>
