@@ -1,6 +1,6 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.4.1";
+const CGL_VER = "0.4.3";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
 const THEME_LINK_ID = "__cgl_theme_css";
@@ -25,8 +25,15 @@ const HIDDEN_BRAND = [
   '[class*="_sideRail_"]',
   '[class*="_iconRail_"]',
   '[class*="_rightRail_"]',
-  /* Backdrops are handled by clearWallpaper, which only clears colours.
-     Hiding a full-screen wrapper is what killed the game earlier. */
+];
+
+/* Pure backdrops. Allowed to be full-screen; the camera guard still protects
+   anything that actually holds the game. */
+const HIDDEN_BACKDROP = [
+  '[class*="_root_14ood_"]',
+  '[class*="_fadeContainer_"]',
+  '[class*="_root_x47pz_"]',
+  '[class*="_backgroundParty_"]'
 ];
 
 /* Images whose source or alt names GeoGuessr, plus the link around them. */
@@ -115,12 +122,12 @@ function cams() {
 }
 
 /* Nothing containing a video may be hidden, cameras would freeze. */
-function hide(el, force) {
+function hide(el, force, allowBig) {
   if (!el || el.tagName === "VIDEO" || el.hasAttribute(MARK)) return false;
-  /* Refuse anything spanning most of the screen in both directions: that is
-     the game surface, not branding. Narrow rails and side panels stay allowed. */
+  /* Refuse anything spanning most of the screen in both directions unless the
+     caller says it is a known backdrop: that is the game surface otherwise. */
   const box = el.getBoundingClientRect && el.getBoundingClientRect();
-  if (box && box.width > innerWidth * 0.6 && box.height > innerHeight * 0.6) return false;
+  if (!allowBig && box && box.width > innerWidth * 0.6 && box.height > innerHeight * 0.6) return false;
   if (el.querySelector && el.querySelector("video")) return false;
   /* Never hide a container that holds camera tiles, even without a video
      (lobby draws avatars on canvas). */
@@ -138,6 +145,10 @@ function hideBranding() {
       if (hide(e, true)) e.setAttribute(MARK, "force");
     })
   );
+  HIDDEN_BACKDROP.forEach(sel =>
+    document.querySelectorAll(sel).forEach(e => { if (hide(e, true, true)) e.setAttribute(MARK, "force"); })
+  );
+
   hideLogoImages();
 
   /* Narrow icon rails on the right edge. */
@@ -482,8 +493,15 @@ window.__cglDebug = function () {
   };
 };
 
+/* Each step is guarded: one exception must not stop the watchers from being
+   installed, otherwise switches and the theme stop reacting. */
+function boot() {
+  try { run(); } catch (e) { window.__cglBootError = "run: " + e.message; }
+  try { watch(); } catch (e) { window.__cglBootError = "watch: " + e.message; }
+}
+
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => { run(); watch(); });
+  document.addEventListener("DOMContentLoaded", boot);
 } else {
-  run(); watch();
+  boot();
 }

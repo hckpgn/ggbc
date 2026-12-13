@@ -1,6 +1,13 @@
 /* Structure only. Colours and sizes come from a theme file in themes/.
    Load order: theme.css (this file), then the selected theme, then skin.js. */
 
+/* The page's own background would cover the layer, which sits behind it.
+   This is the rule the HSMW build had and this template was missing. */
+html, body {
+  background: transparent !important;
+  background-image: none !important;
+}
+
 #__cgl_bg {
   position: fixed !important;
   inset: 0 !important;
