@@ -1,6 +1,6 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.5.4";
+const CGL_VER = "0.5.5";
 const LAYER_ID = "__cgl_bg";
 const STAGE_ID = "__cgl_stage";
 const CAM = "data-cgl-cam";
@@ -435,14 +435,17 @@ function paintStage() {
     el.appendChild(card("r"));
     (document.body || document.documentElement).appendChild(el);
   }
-  /* Logos come from the theme as a file name in assets/. The path is built here,
-     relative urls in a custom property resolve against the wrong base. */
+  /* Logos: "builtin" is the mark embedded in art.js, any other value is a file
+     name from assets/. Same as the HSMW build, the mark never goes through a
+     path or an extension URL. */
   ["l", "r"].forEach(cls => {
     const i = el.querySelector(".card." + cls + " > i");
     if (!i) return;
-    const file = getComputedStyle(document.documentElement)
+    const val = getComputedStyle(document.documentElement)
       .getPropertyValue("--cgl-card-" + cls).trim().replace(/^["']|["']$/g, "");
-    const url = file && file !== "none" ? `url("${chrome.runtime.getURL("assets/" + file)}")` : "none";
+    let url = "none";
+    if (val === "builtin") url = `url("${CGL_LOGO}")`;
+    else if (val && val !== "none") url = `url("${chrome.runtime.getURL("assets/" + val)}")`;
     if (i.style.backgroundImage !== url) i.style.backgroundImage = url;
   });
 
@@ -602,10 +605,16 @@ window.__cglDebug = function () {
       const st = $(STAGE_ID);
       if (!st) return null;
       const t = st.querySelector(".ttl");
+      const logo = st.querySelector(".card.r > i");
+      const lc = logo ? getComputedStyle(logo) : null;
       return {
         title: t ? t.textContent : "",
         shown: t ? getComputedStyle(t).display !== "none" : false,
-        scale: getComputedStyle(document.documentElement).getPropertyValue("--cgl-k").trim()
+        scale: getComputedStyle(document.documentElement).getPropertyValue("--cgl-k").trim(),
+        logo: lc ? (lc.backgroundImage === "none" ? "none"
+          : (lc.backgroundImage.startsWith("url(\"data:") ? "builtin" : "file") +
+             " | opacity " + getComputedStyle(st.querySelector(".card.r")).opacity +
+             " | " + Math.round(logo.getBoundingClientRect().width) + "px") : "no node"
       };
     })(),
     walls: document.querySelectorAll(`[${WALL}]`).length,

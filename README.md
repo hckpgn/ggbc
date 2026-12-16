@@ -16,9 +16,10 @@ Base template. Design (colours, background, shapes) is not final and lives in
 extension/manifest.json   MV3, injects theme.css then skin.js
 extension/theme.css       structure only, driven by variables
 extension/themes/         one CSS file per look, plus index.json
+extension/art.js          league mark as data URI
 extension/skin.js         layers, theme loading, stage, header
 extension/popup.html/js   UI, theme picker, debug report
-extension/assets/         league mark, header logo
+extension/assets/         files a theme may reference
 extension/icons/          extension icons
 docs/THEMES.md            how to add and swap themes
 docs/DESIGN.md            values of the CGL theme

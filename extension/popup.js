@@ -108,7 +108,8 @@ async function check() {
     out += line("theme", d.theme);
     out += line("motion", d.motion + " / tab " + d.visibility);
     out += line("header", d.stage
-      ? (d.stage.shown ? "\"" + d.stage.title + "\"" : "no title") + " | scale " + d.stage.scale
+      ? (d.stage.shown ? "\"" + d.stage.title + "\"" : "no title") + " | scale " + d.stage.scale +
+        " | logo " + d.stage.logo
       : "none");
     if (d.tiles.length) {
       d.tiles.forEach(t => {

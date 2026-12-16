@@ -40,7 +40,7 @@ html {
   --cgl-title-color: #FFFFFF;
   --cgl-title-shadow: 0 0 2px rgba(3,0,55,.9);
   --cgl-card-l: none;
-  --cgl-card-r: cgl-logo.png;
+  --cgl-card-r: builtin;
   --cgl-card-shadow: drop-shadow(0 6px 18px rgba(3,0,55,.55));
 
   /* layers */

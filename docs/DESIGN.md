@@ -37,7 +37,7 @@ and scaled to the window, so the zones hold their place at any size.
 | `--cgl-card-w/h/top/inset` | `180px`, `186px`, `34px`, `26px` |
 | `--cgl-title-size` | `42px` |
 | `--cgl-card-l` | `none` |
-| `--cgl-card-r` | `cgl-logo.png` |
+| `--cgl-card-r` | `builtin` (mark from `art.js`) |
 
 The header title is typed in the popup, it is not read from the sheet. Player
 characters are hidden inside their tile, and the tile loses its background,

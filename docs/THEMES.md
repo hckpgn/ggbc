@@ -50,5 +50,7 @@ No JavaScript change is needed. `manifest.json` already exposes
 
 ## Theme-specific assets
 
-Header logos are file names from `extension/assets/`, for example
-`--cgl-card-r: cgl-logo.png;`. Use `none` for no logo on that side.
+Header logos take a value of `builtin` (the league mark embedded in
+`art.js`), a file name from `extension/assets/`, or `none` for no logo on that
+side. Example: `--cgl-card-r: builtin;`. Prefer `builtin`: it needs no path and
+no extension URL, the same way the HSMW build does it.
