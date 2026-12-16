@@ -1,12 +1,10 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.5.3";
+const CGL_VER = "0.5.4";
 const LAYER_ID = "__cgl_bg";
 const STAGE_ID = "__cgl_stage";
 const CAM = "data-cgl-cam";
 const CAMBOX = "data-cgl-cambox";
-const CAMBOX_PROPS = ["background", "background-image", "box-shadow", "border", "outline", "backdrop-filter"];
-const CAMBOX_OFF = { background: "transparent", "background-image": "none", "box-shadow": "none", border: "none", outline: "none", "backdrop-filter": "none" };
 const THEME_LINK_ID = "__cgl_theme_css";
 const MARK = "data-cgl-hidden";
 const WALL = "data-cgl-wall";
@@ -256,36 +254,60 @@ function hideBranding() {
 /* Cameras are not part of the stream, but the player names are. Only the
    character stage inside a tile is hidden; the nickname stays in place.
    Visibility only, so the video element keeps running. */
+const CAMBOX_LIST = ["background", "background-image", "box-shadow", "border", "outline", "backdrop-filter", "filter"];
+function stripCamPaint(el) {
+  el.style.setProperty("background", "transparent", "important");
+  el.style.setProperty("background-image", "none", "important");
+  el.style.setProperty("box-shadow", "none", "important");
+  el.style.setProperty("border", "none", "important");
+  el.style.setProperty("outline", "none", "important");
+  el.style.setProperty("backdrop-filter", "none", "important");
+  el.style.setProperty("filter", "none", "important");
+  if (!el.hasAttribute(CAMBOX)) el.setAttribute(CAMBOX, "1");
+}
+
+/* Only the nickname stays on screen. Everything else in the camera cell is
+   hidden, and every surface around the name loses background, border, shadow,
+   filter and pseudo frames. */
 function hideCams() {
   cams().forEach(({ el: tile }) => {
-    /* Only the nickname stays. Every other child of the tile is off, the tile
-       and its wrapper lose background, border, shadow and pseudo frames. */
     const nick = tile.querySelector('[class*="_playerNick_"], [class*="_playerName_"], [class*="_nick_"]');
-    [...tile.children].forEach(ch => {
-      if (nick && (ch === nick || ch.contains(nick))) return;
-      if (ch.style.getPropertyValue("visibility") !== "hidden") {
-        ch.style.setProperty("visibility", "hidden", "important");
-      }
-      if (!ch.hasAttribute(CAM)) ch.setAttribute(CAM, "1");
-    });
-    if (nick && nick.hasAttribute(CAM)) {
-      nick.style.removeProperty("visibility");
-      nick.removeAttribute(CAM);
+
+    /* Cell = the single-child wrapper chain below the header. */
+    let cell = tile;
+    for (let n = 0; n < 3 && cell.parentElement && cell.parentElement !== document.body; n++) {
+      const up = cell.parentElement;
+      if (up.children.length !== 1 ||
+          /_root_sprgb_|_root_1m6am_|_root_147bx_|_root_32gf8_/.test(String(up.className))) break;
+      cell = up;
     }
 
-    let box = tile;
-    for (let n = 0; n < 3 && box.parentElement && box.parentElement !== document.body; n++) {
-      box.style.setProperty("background", "transparent", "important");
-      box.style.setProperty("background-image", "none", "important");
-      box.style.setProperty("box-shadow", "none", "important");
-      box.style.setProperty("border", "none", "important");
-      box.style.setProperty("outline", "none", "important");
-      box.style.setProperty("backdrop-filter", "none", "important");
-      box.setAttribute(CAMBOX, "1");
-      const up = box.parentElement;
-      if (up.children.length !== 1 || /_root_sprgb_|_root_1m6am_|_root_147bx_|_root_32gf8_/.test(String(up.className))) break;
-      box = up;
+    for (let el = tile; el; el = el.parentElement) {
+      stripCamPaint(el);
+      if (el === cell) break;
     }
+
+    if (!nick) {
+      [...tile.children].forEach(ch => {
+        ch.style.setProperty("visibility", "hidden", "important");
+        if (!ch.hasAttribute(CAM)) ch.setAttribute(CAM, "1");
+      });
+      return;
+    }
+
+    /* The name and its ancestors keep their text but lose any plate. */
+    for (let el = nick; el && el !== cell; el = el.parentElement) stripCamPaint(el);
+
+    cell.querySelectorAll("*").forEach(el => {
+      if (el === nick || el.contains(nick) || nick.contains(el)) {
+        if (el.hasAttribute(CAM)) { el.style.removeProperty("visibility"); el.removeAttribute(CAM); }
+        return;
+      }
+      if (el.style.getPropertyValue("visibility") !== "hidden") {
+        el.style.setProperty("visibility", "hidden", "important");
+      }
+      if (!el.hasAttribute(CAM)) el.setAttribute(CAM, "1");
+    });
   });
 }
 
@@ -298,13 +320,22 @@ function damageLive() {
     if (e.childElementCount) continue;
     const t = (e.textContent || "").trim();
     if (!/^[+-]?\d{1,5}$/.test(t)) continue;
-    if (!e.getClientRects().length) continue;              /* display:none */
-    const c = getComputedStyle(e);
-    if (Number(c.opacity) < 0.15 || c.visibility === "hidden") continue;
+    const r = e.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) continue;
+    if (r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) continue;
     /* HUD figures are 40 to 45 design pixels, the damage number is about 100.
-       Computed sizes are design pixels: the scale is a transform and does not
-       change them. */
-    if ((parseFloat(c.fontSize) || 0) >= 64) return true;
+       Computed sizes are design pixels: the scale is a transform. */
+    if ((parseFloat(getComputedStyle(e).fontSize) || 0) < 64) continue;
+    /* The game fades the whole layer, not the number itself, so the effective
+       opacity over the whole ancestor chain counts, and a hidden layer often
+       keeps its box: visibility and opacity are checked on every ancestor. */
+    let vis = 1, hidden = false;
+    for (let n = e; n && n !== head.parentElement; n = n.parentElement) {
+      const c = getComputedStyle(n);
+      if (c.visibility === "hidden" || c.display === "none") { hidden = true; break; }
+      vis *= Number(c.opacity);
+    }
+    if (!hidden && vis >= 0.15) return true;
   }
   return false;
 }
@@ -424,7 +455,7 @@ function paintStage() {
 
 function restore() {
   document.querySelectorAll(`[${CAMBOX}]`).forEach(el => {
-    CAMBOX_PROPS.forEach(prop => el.style.removeProperty(prop));
+    CAMBOX_LIST.forEach(prop => el.style.removeProperty(prop));
     el.removeAttribute(CAMBOX);
   });
   document.querySelectorAll(`[${CAM}]`).forEach(el => {
