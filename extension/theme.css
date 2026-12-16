@@ -81,6 +81,16 @@ html[data-cgl-on] [class*="_root_32gf8_"][class*="_variantRight_"]:not([class*="
   right: var(--cgl-rail-inset, 26px) !important;
 }
 
+/* Camera boxes keep only their nickname. Paint and pseudo-element frames of
+   the tile are switched off here, inline styles handle the rest. */
+html[data-cgl-on] [data-cgl-cambox]::before,
+html[data-cgl-on] [data-cgl-cambox]::after {
+  content: none !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
 /* ---------- Stage layer: title band and corner logos ---------- */
 #__cgl_stage {
   position: fixed !important;

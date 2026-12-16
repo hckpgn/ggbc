@@ -1,9 +1,12 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.5.2";
+const CGL_VER = "0.5.3";
 const LAYER_ID = "__cgl_bg";
 const STAGE_ID = "__cgl_stage";
 const CAM = "data-cgl-cam";
+const CAMBOX = "data-cgl-cambox";
+const CAMBOX_PROPS = ["background", "background-image", "box-shadow", "border", "outline", "backdrop-filter"];
+const CAMBOX_OFF = { background: "transparent", "background-image": "none", "box-shadow": "none", border: "none", outline: "none", "backdrop-filter": "none" };
 const THEME_LINK_ID = "__cgl_theme_css";
 const MARK = "data-cgl-hidden";
 const WALL = "data-cgl-wall";
@@ -255,21 +258,34 @@ function hideBranding() {
    Visibility only, so the video element keeps running. */
 function hideCams() {
   cams().forEach(({ el: tile }) => {
-    const stage = tile.querySelector('[class*="_avatarStage_"]');
-    if (stage) {
-      if (stage.style.getPropertyValue("visibility") !== "hidden" ||
-          stage.style.getPropertyPriority("visibility") !== "important") {
-        stage.style.setProperty("visibility", "hidden", "important");
-      }
-      if (!stage.hasAttribute(CAM)) stage.setAttribute(CAM, "1");
-      return;
-    }
-    /* Unknown markup: hide every child except the nickname. */
+    /* Only the nickname stays. Every other child of the tile is off, the tile
+       and its wrapper lose background, border, shadow and pseudo frames. */
+    const nick = tile.querySelector('[class*="_playerNick_"], [class*="_playerName_"], [class*="_nick_"]');
     [...tile.children].forEach(ch => {
-      if (/nick|name/i.test(String(ch.className))) return;
-      ch.style.setProperty("visibility", "hidden", "important");
-      ch.setAttribute(CAM, "1");
+      if (nick && (ch === nick || ch.contains(nick))) return;
+      if (ch.style.getPropertyValue("visibility") !== "hidden") {
+        ch.style.setProperty("visibility", "hidden", "important");
+      }
+      if (!ch.hasAttribute(CAM)) ch.setAttribute(CAM, "1");
     });
+    if (nick && nick.hasAttribute(CAM)) {
+      nick.style.removeProperty("visibility");
+      nick.removeAttribute(CAM);
+    }
+
+    let box = tile;
+    for (let n = 0; n < 3 && box.parentElement && box.parentElement !== document.body; n++) {
+      box.style.setProperty("background", "transparent", "important");
+      box.style.setProperty("background-image", "none", "important");
+      box.style.setProperty("box-shadow", "none", "important");
+      box.style.setProperty("border", "none", "important");
+      box.style.setProperty("outline", "none", "important");
+      box.style.setProperty("backdrop-filter", "none", "important");
+      box.setAttribute(CAMBOX, "1");
+      const up = box.parentElement;
+      if (up.children.length !== 1 || /_root_sprgb_|_root_1m6am_|_root_147bx_|_root_32gf8_/.test(String(up.className))) break;
+      box = up;
+    }
   });
 }
 
@@ -407,6 +423,10 @@ function paintStage() {
 }
 
 function restore() {
+  document.querySelectorAll(`[${CAMBOX}]`).forEach(el => {
+    CAMBOX_PROPS.forEach(prop => el.style.removeProperty(prop));
+    el.removeAttribute(CAMBOX);
+  });
   document.querySelectorAll(`[${CAM}]`).forEach(el => {
     el.style.removeProperty("visibility");
     el.removeAttribute(CAM);
@@ -489,7 +509,7 @@ function watch() {
 
   /* The damage number fades in and out by style changes, which the observer
      does not see. A short tick keeps the logos out of its way. */
-  setInterval(() => { if ($(STAGE_ID)) watchDamage(); }, 250);
+  setInterval(() => { if ($(STAGE_ID)) { watchDamage(); hideCams(); } }, 250);
 
   /* Repeated pass: the page re-renders its wrappers and re-creates gradients. */
   setInterval(() => {

@@ -40,7 +40,8 @@ and scaled to the window, so the zones hold their place at any size.
 | `--cgl-card-r` | `cgl-logo.png` |
 
 The header title is typed in the popup, it is not read from the sheet. Player
-characters are hidden inside their tile, the nicknames stay. The corner logo
+characters are hidden inside their tile, and the tile loses its background,
+border and shadow, so only the nickname stays on screen. The corner logo
 steps aside while the game shows its damage number, which is drawn across the
 same band. The rails are only sized while no one has locked in, so the game
 keeps its own big view after a guess.
