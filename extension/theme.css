@@ -62,9 +62,6 @@ html[data-cgl-on] [class*="_root_sprgb_"] {
   box-sizing: border-box !important;
 }
 
-/* Player tiles stay in the grid but are not shown; the video keeps running. */
-html[data-cgl-on] [class*="_root_10ud6_"] { visibility: hidden !important; }
-
 /* Guess rails. Width and position only at rest: after a guess the game widens
    its own rail via _hasLockedIn_ and _opponentHasLockedIn_. */
 html[data-cgl-on] [class*="_root_147bx_"] { --gap: var(--cgl-rail-gap, 24px) !important; }
@@ -122,12 +119,16 @@ html[data-cgl-on] [class*="_root_32gf8_"][class*="_variantRight_"]:not([class*="
 
 #__cgl_stage .card {
   position: absolute;
+  transition: opacity .12s linear;
   top: var(--cgl-card-top, 34px);
   width: var(--cgl-card-w, 180px);
   height: var(--cgl-card-h, 186px);
 }
 #__cgl_stage .card.l { left: var(--cgl-card-inset, 26px); }
 #__cgl_stage .card.r { right: var(--cgl-card-inset, 26px); }
+/* The game draws its damage number across the header; logos would cover it. */
+#__cgl_stage.__cgl_dmg .card { opacity: 0 !important; }
+
 #__cgl_stage .card > i {
   position: absolute;
   inset: 4%;

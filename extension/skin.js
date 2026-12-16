@@ -1,9 +1,8 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.5.1";
+const CGL_VER = "0.5.2";
 const LAYER_ID = "__cgl_bg";
 const STAGE_ID = "__cgl_stage";
-const L_CAMROW = '[class*="_root_10ud6_"]';
 const CAM = "data-cgl-cam";
 const THEME_LINK_ID = "__cgl_theme_css";
 const MARK = "data-cgl-hidden";
@@ -251,58 +250,54 @@ function hideBranding() {
 }
 
 /* Strips our markers from camera tiles and their ancestors, restarts stalled videos. */
-/* Cameras are not part of the stream. Each tile sits in a cell of the header
-   grid; the whole cell is hidden so the grid keeps its shape. Visibility only,
-   so the video element keeps running. */
+/* Cameras are not part of the stream, but the player names are. Only the
+   character stage inside a tile is hidden; the nickname stays in place.
+   Visibility only, so the video element keeps running. */
 function hideCams() {
   cams().forEach(({ el: tile }) => {
-    let cell = tile;
-    while (cell.parentElement && cell.parentElement !== document.body &&
-           cell.parentElement.children.length === 1 &&
-           !/^(_root_sprgb_|_root_1m6am_|_root_147bx_|_root_32gf8_)/.test(cell.parentElement.className)) {
-      cell = cell.parentElement;
+    const stage = tile.querySelector('[class*="_avatarStage_"]');
+    if (stage) {
+      if (stage.style.getPropertyValue("visibility") !== "hidden" ||
+          stage.style.getPropertyPriority("visibility") !== "important") {
+        stage.style.setProperty("visibility", "hidden", "important");
+      }
+      if (!stage.hasAttribute(CAM)) stage.setAttribute(CAM, "1");
+      return;
     }
-    if (cell.style.getPropertyValue("visibility") !== "hidden" ||
-        cell.style.getPropertyPriority("visibility") !== "important") {
-      cell.style.setProperty("visibility", "hidden", "important");
-    }
-    if (!cell.hasAttribute(CAM)) cell.setAttribute(CAM, "1");
-    /* A tile that sets visibility:visible on itself still paints inside a
-       hidden cell, so no inline visibility may stay below the cell. */
-    cell.querySelectorAll('[style*="visibility"]').forEach(x => x.style.removeProperty("visibility"));
+    /* Unknown markup: hide every child except the nickname. */
+    [...tile.children].forEach(ch => {
+      if (/nick|name/i.test(String(ch.className))) return;
+      ch.style.setProperty("visibility", "hidden", "important");
+      ch.setAttribute(CAM, "1");
+    });
   });
 }
 
-function repairCameras() {
-  /* The camera row is hidden on purpose by the layout. Repair must not force it
-     back: an inline important would beat the stylesheet rule. */
-  document.querySelectorAll(L_CAMROW).forEach(e => e.style.removeProperty("visibility"));
-  let fixed = 0;
-  cams().forEach(({ el: tile }) => {
-    if (tile.closest(`[${CAM}]`)) return;
-    for (let e = tile; e && e !== document.documentElement; e = e.parentElement) {
-      if (e.matches(L_CAMROW)) continue;
-      if (e.hasAttribute(MARK)) {
-        e.style.removeProperty("visibility");
-        e.style.removeProperty("opacity");
-        e.style.removeProperty("pointer-events");
-        e.removeAttribute(MARK);
-        fixed++;
-      }
-      if (getComputedStyle(e).opacity === "0") e.style.removeProperty("opacity");
-    }
-    /* Force ancestors of the tile visible, whoever hid them. */
-    for (let e = tile; e && e !== document.documentElement; e = e.parentElement) {
-      if (e.matches(L_CAMROW)) continue;
-      const cs = getComputedStyle(e);
-      if (cs.visibility === "hidden") { e.style.setProperty("visibility", "visible", "important"); fixed++; }
-      if (cs.opacity === "0") { e.style.setProperty("opacity", "1", "important"); fixed++; }
-    }
-    tile.querySelectorAll("video").forEach(v => {
-      if (v.paused && v.readyState >= 2) { try { v.play().catch(() => {}); fixed++; } catch (e) {} }
-    });
-  });
-  return fixed;
+/* The game draws a large damage number across the header. Corner logos would
+   sit on top of it, so they step aside while that number is visible. */
+function damageLive() {
+  const head = document.querySelector('[class*="_root_sprgb_"]');
+  if (!head) return false;
+  for (const e of head.querySelectorAll("div, span, p")) {
+    if (e.childElementCount) continue;
+    const t = (e.textContent || "").trim();
+    if (!/^[+-]?\d{1,5}$/.test(t)) continue;
+    if (!e.getClientRects().length) continue;              /* display:none */
+    const c = getComputedStyle(e);
+    if (Number(c.opacity) < 0.15 || c.visibility === "hidden") continue;
+    /* HUD figures are 40 to 45 design pixels, the damage number is about 100.
+       Computed sizes are design pixels: the scale is a transform and does not
+       change them. */
+    if ((parseFloat(c.fontSize) || 0) >= 64) return true;
+  }
+  return false;
+}
+
+function watchDamage() {
+  const st = $(STAGE_ID);
+  if (!st) return;
+  const on = damageLive();
+  if (on !== st.classList.contains("__cgl_dmg")) st.classList.toggle("__cgl_dmg", on);
 }
 
 /* Opaque full-screen surfaces of the page would cover our layer. */
@@ -408,37 +403,7 @@ function paintStage() {
   const want = HEAD.on ? HEAD.text : "";
   if (t.textContent !== want) t.textContent = want;
   t.style.display = want ? "" : "none";
-  placeCards();
   return el;
-}
-
-/* Logos sit above the tally row, one per side, pulled a bit towards the centre
-   so they frame the block. The row comes from the game and changes width. */
-function placeCards() {
-  const st = $(STAGE_ID);
-  if (!st) return;
-  const l = st.querySelector(".card.l");
-  const r = st.querySelector(".card.r");
-  if (!l || !r) return;
-  const k = Number(getComputedStyle(document.documentElement).getPropertyValue("--cgl-k")) || 1;
-  const w = l.offsetWidth || 180;
-  const tally = [...document.querySelectorAll('[class*="_tallyItem"]')];
-  if (!tally.length) {
-    l.style.left = ""; l.style.right = "";
-    r.style.left = ""; r.style.right = "";
-    return;
-  }
-  const mid = el => {
-    const b = el.getBoundingClientRect();
-    return (b.left + b.width / 2) / k;
-  };
-  const IN = 84;
-  const put = (el, cx) => {
-    el.style.right = "auto";
-    el.style.left = Math.round(cx - w / 2) + "px";
-  };
-  put(l, mid(tally[0]) + IN);
-  put(r, mid(tally[tally.length - 1]) - IN);
 }
 
 function restore() {
@@ -479,8 +444,8 @@ function apply(on) {
   clearWallpaper();
   clearPseudo();
   hideCams();
-  repairCameras();
-  hideBranding(); hideCams(); repairCameras();
+  hideBranding(); hideCams();
+  watchDamage();
 }
 
 function settings(cb) {
@@ -512,21 +477,25 @@ function watch() {
       if (!v.enabled || !isParty()) { if ($(LAYER_ID)) restore(); return; }
       if (!inGame()) return;
       if (!$(LAYER_ID)) apply(true);
-      else { metrics(); paintStage(); clearWallpaper(); clearPseudo(); healBranding(); hideCams(); repairCameras(); hideBranding(); hideCams(); repairCameras(); }
+      else { metrics(); paintStage(); watchDamage(); clearWallpaper(); clearPseudo(); healBranding(); hideCams(); hideBranding(); hideCams(); }
     }), 120);
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   addEventListener("resize", () => settings(v => {
     if (!v.enabled) return;
     metrics();
-    placeCards();
+    watchDamage();
   }));
+
+  /* The damage number fades in and out by style changes, which the observer
+     does not see. A short tick keeps the logos out of its way. */
+  setInterval(() => { if ($(STAGE_ID)) watchDamage(); }, 250);
 
   /* Repeated pass: the page re-renders its wrappers and re-creates gradients. */
   setInterval(() => {
     if (!$(LAYER_ID)) return;
     hideCams();
-    repairCameras();
+    watchDamage();
     clearWallpaper();
     clearPseudo();
   }, 2000);
@@ -549,9 +518,9 @@ window.__cglDebug = function () {
   const tiles = cams().map(({ el: tile, r }, i) => {
     const v = tile.querySelector("video");
     const bad = [];
-    const inHiddenCell = !!tile.closest(`[${CAM}]`);
+    const inHiddenCell = !!tile.querySelector(`[${CAM}]`);
     for (let e = tile; e && e !== document.body; e = e.parentElement) {
-      if (e.matches(L_CAMROW) || e.hasAttribute(CAM)) continue;   /* hidden on purpose */
+      if (e.hasAttribute(CAM)) continue;          /* hidden on purpose */
       const cs = getComputedStyle(e);
       if (cs.visibility === "hidden") bad.push("hidden:" + String(e.className).slice(0, 20) +
         " mark=" + (e.getAttribute(MARK) || "-"));

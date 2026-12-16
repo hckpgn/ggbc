@@ -36,12 +36,14 @@ and scaled to the window, so the zones hold their place at any size.
 | `--cgl-rail-inset`, `--cgl-rail-gap` | `26px`, `24px` |
 | `--cgl-card-w/h/top/inset` | `180px`, `186px`, `34px`, `26px` |
 | `--cgl-title-size` | `42px` |
-| `--cgl-card-l` | `card-left.png` |
-| `--cgl-card-r` | `none` |
+| `--cgl-card-l` | `none` |
+| `--cgl-card-r` | `cgl-logo.png` |
 
 The header title is typed in the popup, it is not read from the sheet. Player
-tiles are hidden through the layout. The rails are only sized while no one has
-locked in, so the game keeps its own big view after a guess.
+characters are hidden inside their tile, the nicknames stay. The corner logo
+steps aside while the game shows its damage number, which is drawn across the
+same band. The rails are only sized while no one has locked in, so the game
+keeps its own big view after a guess.
 
 ## Constraints
 

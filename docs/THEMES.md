@@ -51,4 +51,4 @@ No JavaScript change is needed. `manifest.json` already exposes
 ## Theme-specific assets
 
 Header logos are file names from `extension/assets/`, for example
-`--cgl-card-l: card-left.png;`. Use `none` for no logo on that side.
+`--cgl-card-r: cgl-logo.png;`. Use `none` for no logo on that side.

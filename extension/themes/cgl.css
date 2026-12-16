@@ -39,8 +39,8 @@ html {
   --cgl-title-tracking: .005em;
   --cgl-title-color: #FFFFFF;
   --cgl-title-shadow: 0 0 2px rgba(3,0,55,.9);
-  --cgl-card-l: card-left.png;
-  --cgl-card-r: none;
+  --cgl-card-l: none;
+  --cgl-card-r: cgl-logo.png;
   --cgl-card-shadow: drop-shadow(0 6px 18px rgba(3,0,55,.55));
 
   /* layers */

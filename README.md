@@ -33,8 +33,8 @@ pick it in the popup. See `docs/THEMES.md`.
 
 ## Rules
 
-- Cameras and the page's friend list are hidden on purpose. Never bring them
-  back from a repair pass.
+- Camera characters and the page's friend list are hidden on purpose; nicknames
+  and the game's own damage number stay.
 - Test with a freshly loaded tab. A reloaded extension keeps the old script.
 - Top edge colour must equal the OBS bar colour, or the stream shows a seam.
 - Design changes go into `theme.css` only. `skin.js` contains no colours.
