@@ -65,6 +65,110 @@ html[data-cgl-on], body[data-cgl-on] {
   background-size: contain;
 }
 
+/* ---------- Stage layout ----------
+   The game root is laid out at a fixed design width and scaled to the window,
+   so every zone sits in the same place at any size. Scoped to the overlay: with
+   it off, the page keeps its own layout. */
+html[data-cgl-on] { overflow: hidden !important; }
+
+html[data-cgl-on] [class*="_root_1m6am_"] {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: var(--cgl-frame-w, 1920px) !important;
+  height: var(--cgl-h, 1080px) !important;
+  transform: scale(var(--cgl-k, 1)) !important;
+  transform-origin: top left !important;
+  grid-template-columns: 0 1fr !important;
+  grid-template-rows: var(--cgl-head-h, 400px) 1fr !important;
+  padding: 0 0 var(--cgl-foot-h, 24px) 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+/* Header area: free band on top, HUD underneath. */
+html[data-cgl-on] [class*="_root_sprgb_"] {
+  height: 100% !important;
+  padding-top: var(--cgl-band-h, 85px) !important;
+  box-sizing: border-box !important;
+}
+
+/* Player tiles stay in the grid but are not shown; the video keeps running. */
+html[data-cgl-on] [class*="_root_10ud6_"] { visibility: hidden !important; }
+
+/* Guess rails. Width and position only at rest: after a guess the game widens
+   its own rail via _hasLockedIn_ and _opponentHasLockedIn_. */
+html[data-cgl-on] [class*="_root_147bx_"] { --gap: var(--cgl-rail-gap, 24px) !important; }
+html[data-cgl-on] [class*="_root_32gf8_"]:not([class*="_isExpanded_"]) {
+  opacity: 1 !important;
+  animation: none !important;
+  transform: none !important;
+}
+html[data-cgl-on] [class*="_root_32gf8_"]:not([class*="_isExpanded_"]):not([class*="_hasLockedIn_"]):not([class*="_opponentHasLockedIn_"]) {
+  width: calc(50% - var(--cgl-rail-inset, 26px) - var(--cgl-rail-gap, 24px) / 2) !important;
+}
+html[data-cgl-on] [class*="_root_32gf8_"]:not([class*="_isExpanded_"]):not([class*="_hasLockedIn_"]):not([class*="_opponentHasLockedIn_"]):not([class*="_variantRight_"]) {
+  left: var(--cgl-rail-inset, 26px) !important;
+}
+html[data-cgl-on] [class*="_root_32gf8_"][class*="_variantRight_"]:not([class*="_isExpanded_"]):not([class*="_hasLockedIn_"]):not([class*="_opponentHasLockedIn_"]) {
+  left: auto !important;
+  right: var(--cgl-rail-inset, 26px) !important;
+}
+
+/* ---------- Stage layer: title band and corner logos ---------- */
+#__cgl_stage {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: var(--cgl-frame-w, 1920px) !important;
+  height: var(--cgl-h, 1080px) !important;
+  transform: scale(var(--cgl-k, 1)) !important;
+  transform-origin: top left !important;
+  z-index: var(--cgl-z-stage, 3) !important;
+  pointer-events: none !important;
+  overflow: hidden;
+}
+
+#__cgl_stage .ttl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--cgl-band-h, 85px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--cgl-band-font-family);
+  font-size: var(--cgl-title-size, 42px);
+  font-weight: var(--cgl-band-font-weight);
+  font-style: var(--cgl-band-font-style);
+  line-height: 1;
+  letter-spacing: var(--cgl-title-tracking, .005em);
+  color: var(--cgl-title-color, #fff);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--cgl-title-shadow, none);
+}
+
+#__cgl_stage .card {
+  position: absolute;
+  top: var(--cgl-card-top, 34px);
+  width: var(--cgl-card-w, 180px);
+  height: var(--cgl-card-h, 186px);
+}
+#__cgl_stage .card.l { left: var(--cgl-card-inset, 26px); }
+#__cgl_stage .card.r { right: var(--cgl-card-inset, 26px); }
+#__cgl_stage .card > i {
+  position: absolute;
+  inset: 4%;
+  display: block;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  filter: var(--cgl-card-shadow, none);
+}
+
 /* Neutralise page gradients that live on pseudo-elements of full-screen
    wrappers. Declared here because inline styles cannot reach them. */
 [data-cgl-pseudo]::before,

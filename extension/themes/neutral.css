@@ -23,6 +23,28 @@ html {
   --cgl-hud-blue: #FFFFFF;
   --cgl-hud-red: #FFFFFF;
 
+  /* stage layout, design pixels at 1920 width */
+  --cgl-frame-w: 1920px;
+  --cgl-head-h: 400px;
+  --cgl-band-h: 85px;
+  --cgl-foot-h: 24px;
+  --cgl-rail-inset: 26px;
+  --cgl-rail-gap: 24px;
+  --cgl-card-w: 180px;
+  --cgl-card-h: 186px;
+  --cgl-card-top: 34px;
+  --cgl-card-inset: 26px;
+  --cgl-z-stage: 3;
+
+  /* header: text typed in the popup, logos in the corners */
+  --cgl-title-size: 42px;
+  --cgl-title-tracking: .044em;
+  --cgl-title-color: #FFFFFF;
+  --cgl-title-shadow: 0 0 2px rgba(0,0,0,.9);
+  --cgl-card-l: none;
+  --cgl-card-r: none;
+  --cgl-card-shadow: none;
+
   --cgl-z-layer: -1;
   --cgl-z-band: 5;
 }

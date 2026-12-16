@@ -26,6 +26,27 @@ the same. Enable the block and fill both tokens when the colours are known.
 
 Default edge label size and opacity are set in the popup, not in CSS.
 
+## Stage
+
+Taken over from the HSMW build. The game root is laid out at 1920 design pixels
+and scaled to the window, so the zones hold their place at any size.
+
+| Variable | Current |
+|---|---|
+| `--cgl-frame-w` | `1920px` |
+| `--cgl-head-h` | `400px` |
+| `--cgl-band-h` | `85px` |
+| `--cgl-foot-h` | `24px` |
+| `--cgl-rail-inset`, `--cgl-rail-gap` | `26px`, `24px` |
+| `--cgl-card-w/h/top/inset` | `180px`, `186px`, `34px`, `26px` |
+| `--cgl-title-size` | `42px` |
+| `--cgl-card-l` | `card-left.png` |
+| `--cgl-card-r` | `none` |
+
+The header title is typed in the popup, it is not read from the sheet. Player
+tiles are hidden through the layout. The rails are only sized while no one has
+locked in, so the game keeps its own big view after a guess.
+
 ## Constraints
 
 - `--cgl-bg-top` equals the OBS bar colour. A mismatch shows as a seam.

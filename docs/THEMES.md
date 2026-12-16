@@ -43,9 +43,13 @@ No JavaScript change is needed. `manifest.json` already exposes
 | `--cgl-text` | text colour |
 | `--cgl-band-*` | edge label font, tracking, colour |
 | `--cgl-hud-blue`, `--cgl-hud-red` | game HUD tokens, see note in the theme file |
-| `--cgl-z-layer`, `--cgl-z-band` | stacking |
+| `--cgl-frame-w`, `--cgl-head-h`, `--cgl-band-h`, `--cgl-foot-h` | stage grid in design pixels |
+| `--cgl-rail-inset`, `--cgl-rail-gap` | margins and gap of the guess rails |
+| `--cgl-card-w/h/top/inset`, `--cgl-card-l/r`, `--cgl-card-shadow` | header logos |
+| `--cgl-title-size/tracking/color/shadow` | header title |
+| `--cgl-z-layer`, `--cgl-z-band`, `--cgl-z-stage` | stacking |
 
 ## Theme-specific assets
 
-Paths in a theme file resolve relative to that file, so a theme can carry its
-
+Header logos are file names from `extension/assets/`, for example
+`--cgl-card-l: card-left.png;`. Use `none` for no logo on that side.

@@ -1,8 +1,10 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.4.9";
+const CGL_VER = "0.5.0";
 const LAYER_ID = "__cgl_bg";
 const BAND_ID = "__cgl_band";
+const STAGE_ID = "__cgl_stage";
+const L_CAMROW = '[class*="_root_10ud6_"]';
 const THEME_LINK_ID = "__cgl_theme_css";
 const MARK = "data-cgl-hidden";
 const WALL = "data-cgl-wall";
@@ -132,6 +134,7 @@ function hideLogoImages() {
 
 let BAND = { on: false, a: "", b: "", every: 6, size: 42, opacity: 1, flip: false, timer: null };
 let THEME = "cgl";
+let HEAD = { on: false, text: "" };
 try {
   window.__cglScripts = (window.__cglScripts || 0) + 1;
   window.__cglBand = BAND;
@@ -171,6 +174,7 @@ function applyTheme(id) {
     THEME = want;
     document.documentElement.setAttribute("data-cgl-theme", want);
     drop();
+    if ($(STAGE_ID)) paintStage();
   });
   next.addEventListener("error", () => { next.remove(); });
 
@@ -250,9 +254,13 @@ function hideBranding() {
 
 /* Strips our markers from camera tiles and their ancestors, restarts stalled videos. */
 function repairCameras() {
+  /* The camera row is hidden on purpose by the layout. Repair must not force it
+     back: an inline important would beat the stylesheet rule. */
+  document.querySelectorAll(L_CAMROW).forEach(e => e.style.removeProperty("visibility"));
   let fixed = 0;
   cams().forEach(({ el: tile }) => {
     for (let e = tile; e && e !== document.documentElement; e = e.parentElement) {
+      if (e.matches(L_CAMROW)) continue;
       if (e.hasAttribute(MARK)) {
         e.style.removeProperty("visibility");
         e.style.removeProperty("opacity");
@@ -264,6 +272,7 @@ function repairCameras() {
     }
     /* Force ancestors of the tile visible, whoever hid them. */
     for (let e = tile; e && e !== document.documentElement; e = e.parentElement) {
+      if (e.matches(L_CAMROW)) continue;
       const cs = getComputedStyle(e);
       if (cs.visibility === "hidden") { e.style.setProperty("visibility", "visible", "important"); fixed++; }
       if (cs.opacity === "0") { e.style.setProperty("opacity", "1", "important"); fixed++; }
@@ -428,6 +437,89 @@ function syncBand() {
 
 /* ---------- apply ---------- */
 
+/* ---------- stage: design width, title band, corner logos ---------- */
+
+/* Root is laid out at the theme's design width and scaled to the window, so
+   zones keep their place at any size. Height is the rest after scaling. */
+function metrics() {
+  const css = getComputedStyle(document.documentElement);
+  const w = parseFloat(css.getPropertyValue("--cgl-frame-w")) || 1920;
+  const k = Math.min(2, Math.max(0.4, (innerWidth || w) / w));
+  const h = Math.max(500, Math.round((innerHeight || 1080) / k));
+  const r = document.documentElement.style;
+  r.setProperty("--cgl-k", String(Math.round(k * 1e4) / 1e4));
+  r.setProperty("--cgl-h", h + "px");
+  return k;
+}
+
+function paintStage() {
+  let el = $(STAGE_ID);
+  if (!el || el.getAttribute("data-cgl-stage") !== CGL_VER) {
+    if (el) el.remove();
+    el = document.createElement("div");
+    el.id = STAGE_ID;
+    el.setAttribute("data-cgl-stage", CGL_VER);
+    const title = document.createElement("div");
+    title.className = "ttl";
+    const card = cls => {
+      const d = document.createElement("div");
+      d.className = "card " + cls;
+      d.appendChild(document.createElement("i"));
+      return d;
+    };
+    el.appendChild(title);
+    el.appendChild(card("l"));
+    el.appendChild(card("r"));
+    (document.body || document.documentElement).appendChild(el);
+  }
+  /* Logos come from the theme as a file name in assets/. The path is built here,
+     relative urls in a custom property resolve against the wrong base. */
+  ["l", "r"].forEach(cls => {
+    const i = el.querySelector(".card." + cls + " > i");
+    if (!i) return;
+    const file = getComputedStyle(document.documentElement)
+      .getPropertyValue("--cgl-card-" + cls).trim().replace(/^["']|["']$/g, "");
+    const url = file && file !== "none" ? `url("${chrome.runtime.getURL("assets/" + file)}")` : "none";
+    if (i.style.backgroundImage !== url) i.style.backgroundImage = url;
+  });
+
+  const t = el.querySelector(".ttl");
+  const want = HEAD.on ? HEAD.text : "";
+  if (t.textContent !== want) t.textContent = want;
+  t.style.display = want ? "" : "none";
+  placeCards();
+  return el;
+}
+
+/* Logos sit above the tally row, one per side, pulled a bit towards the centre
+   so they frame the block. The row comes from the game and changes width. */
+function placeCards() {
+  const st = $(STAGE_ID);
+  if (!st) return;
+  const l = st.querySelector(".card.l");
+  const r = st.querySelector(".card.r");
+  if (!l || !r) return;
+  const k = Number(getComputedStyle(document.documentElement).getPropertyValue("--cgl-k")) || 1;
+  const w = l.offsetWidth || 180;
+  const tally = [...document.querySelectorAll('[class*="_tallyItem"]')];
+  if (!tally.length) {
+    l.style.left = ""; l.style.right = "";
+    r.style.left = ""; r.style.right = "";
+    return;
+  }
+  const mid = el => {
+    const b = el.getBoundingClientRect();
+    return (b.left + b.width / 2) / k;
+  };
+  const IN = 84;
+  const put = (el, cx) => {
+    el.style.right = "auto";
+    el.style.left = Math.round(cx - w / 2) + "px";
+  };
+  put(l, mid(tally[0]) + IN);
+  put(r, mid(tally[tally.length - 1]) - IN);
+}
+
 function restore() {
   stopBand();
   const band = $(BAND_ID);
@@ -448,6 +540,10 @@ function restore() {
      switching off leaves a white page, so it has to go with the layer. */
   const sheet = document.getElementById(KILL_ID);
   if (sheet) sheet.remove();
+  const stage = $(STAGE_ID);
+  if (stage) stage.remove();
+  document.documentElement.style.removeProperty("--cgl-k");
+  document.documentElement.style.removeProperty("--cgl-h");
   document.documentElement.removeAttribute("data-cgl-on");
   layer(false);
 }
@@ -456,6 +552,8 @@ function apply(on) {
   if (!on || !isParty() || !inGame()) { restore(); return; }
   document.documentElement.setAttribute("data-cgl-on", "1");
   layer(true);
+  metrics();
+  paintStage();
   clearWallpaper();
   clearPseudo();
   syncBand();
@@ -472,7 +570,9 @@ function settings(cb) {
     bandB: "",
     bandEvery: 6,
     bandSize: 42,
-    bandOpacity: 100
+    bandOpacity: 100,
+    headOn: false,
+    headText: ""
   }, v => {
     applyTheme(v.theme);
     BAND.on = !!v.bandOn;
@@ -481,6 +581,8 @@ function settings(cb) {
     BAND.every = Math.max(2, Math.min(120, Number(v.bandEvery) || 6));
     BAND.size = Math.max(14, Math.min(160, Number(v.bandSize) || 42));
     BAND.opacity = Math.max(0.05, Math.min(1, (Number(v.bandOpacity) || 100) / 100));
+    HEAD.on = !!v.headOn;
+    HEAD.text = (v.headText || "").trim();
     cb(v);
   });
 }
@@ -500,12 +602,15 @@ function watch() {
       if (!v.enabled || !isParty()) { if ($(LAYER_ID)) restore(); return; }
       if (!inGame()) return;
       if (!$(LAYER_ID)) apply(true);
-      else { syncBand(); clearWallpaper(); clearPseudo(); healBranding(); repairCameras(); hideBranding(); repairCameras(); }
+      else { syncBand(); metrics(); paintStage(); clearWallpaper(); clearPseudo(); healBranding(); repairCameras(); hideBranding(); repairCameras(); }
     }), 120);
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   addEventListener("resize", () => settings(v => {
-    if (v.enabled) placeBand();
+    if (!v.enabled) return;
+    metrics();
+    placeBand();
+    placeCards();
   }));
 
   /* Repeated pass: the page re-renders its wrappers and re-creates gradients. */
@@ -548,6 +653,7 @@ window.__cglDebug = function () {
     const v = tile.querySelector("video");
     const bad = [];
     for (let e = tile; e && e !== document.body; e = e.parentElement) {
+      if (e.matches(L_CAMROW)) continue;          /* hidden on purpose */
       const cs = getComputedStyle(e);
       if (cs.visibility === "hidden") bad.push("hidden:" + String(e.className).slice(0, 20) +
         " mark=" + (e.getAttribute(MARK) || "-"));
@@ -574,6 +680,16 @@ window.__cglDebug = function () {
       ? "reduced" : matchMedia("(prefers-reduced-motion: no-preference)").matches ? "normal" : "unknown",
     visibility: document.visibilityState,
     band: bandInfo,
+    stage: (function () {
+      const st = $(STAGE_ID);
+      if (!st) return null;
+      const t = st.querySelector(".ttl");
+      return {
+        title: t ? t.textContent : "",
+        shown: t ? getComputedStyle(t).display !== "none" : false,
+        scale: getComputedStyle(document.documentElement).getPropertyValue("--cgl-k").trim()
+      };
+    })(),
     walls: document.querySelectorAll(`[${WALL}]`).length,
     hidden: document.querySelectorAll(`[${MARK}]`).length,
     tiles

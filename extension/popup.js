@@ -10,6 +10,11 @@ const bandOpRange = $("bandOpRange");
 const bandGear = $("bandGear");
 const bandPanel = $("bandPanel");
 const bandRow = $("bandRow");
+const headOn = $("headOn");
+const headText = $("headText");
+const headGear = $("headGear");
+const headPanel = $("headPanel");
+const headRow = $("headRow");
 const themeSel = $("theme");
 const dbgToggle = $("dbgToggle");
 const dbgWrap = $("dbgWrap");
@@ -24,7 +29,9 @@ const DEFAULTS = {
   bandB: "",
   bandEvery: 6,
   bandSize: 42,
-  bandOpacity: 100
+  bandOpacity: 100,
+  headOn: false,
+  headText: ""
 };
 
 const num = (v, lo, hi, fallback) => Math.max(lo, Math.min(hi, Number(v) || fallback));
@@ -62,6 +69,8 @@ chrome.storage.local.get(DEFAULTS, v => {
   bandSize.value = num(v.bandSize, 14, 160, 42);
   bandOpacity.value = num(v.bandOpacity, 5, 100, 100);
   bandOpRange.value = bandOpacity.value;
+  headOn.checked = !!v.headOn;
+  headText.value = v.headText || "";
   ready = true;                       /* from here on, changes are saved */
 });
 
@@ -78,12 +87,15 @@ function save() {
       bandB: bandB.value.trim(),
       bandEvery: num(bandEvery.value, 2, 120, 6),
       bandSize: num(bandSize.value, 14, 160, 42),
-      bandOpacity: num(bandOpacity.value, 5, 100, 100)
+      bandOpacity: num(bandOpacity.value, 5, 100, 100),
+      headOn: headOn.checked,
+      headText: headText.value.trim()
     });
   }, 250);
 }
 
-[on, bandOn, themeSel].forEach(el => el.addEventListener("change", save));
+[on, bandOn, headOn, themeSel].forEach(el => el.addEventListener("change", save));
+headText.addEventListener("input", save);
 themeSel.addEventListener("change", save);
 [bandA, bandB, bandEvery, bandSize].forEach(el => el.addEventListener("input", save));
 
@@ -98,6 +110,17 @@ bandGear.addEventListener("click", e => {
 });
 bandRow.querySelector("span").addEventListener("click", () => {
   bandOn.checked = !bandOn.checked;
+  save();
+});
+
+headGear.addEventListener("click", e => {
+  e.preventDefault();
+  e.stopPropagation();
+  const open = headPanel.classList.toggle("open");
+  headGear.classList.toggle("on", open);
+});
+headRow.querySelector("span").addEventListener("click", () => {
+  headOn.checked = !headOn.checked;
   save();
 });
 
@@ -131,6 +154,9 @@ async function check() {
     out += line("motion", d.motion + " / tab " + d.visibility);
     out += line("label", d.band
       ? d.band.text + " | " + d.band.size + " | opacity " + d.band.opacity + "% | stamp " + d.band.stamp
+      : "none");
+    out += line("header", d.stage
+      ? (d.stage.shown ? "\"" + d.stage.title + "\"" : "no title") + " | scale " + d.stage.scale
       : "none");
     if (d.tiles.length) {
       d.tiles.forEach(t => {
