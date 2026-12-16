@@ -14,15 +14,6 @@ html {
   --cgl-accent-soft: rgba(45, 83, 214, .22);
   --cgl-text: #FFFFFF;
 
-  /* edge label */
-  --cgl-band-font-family: GeoGuessr, "Segoe UI", Arial, sans-serif;
-  --cgl-band-font-weight: 900;
-  --cgl-band-font-style: italic;
-  --cgl-band-tracking: .06em;
-  --cgl-band-size: 42px;              /* overridden by popup */
-  --cgl-band-opacity: 1;              /* overridden by popup */
-  --cgl-band-color: var(--cgl-text);
-
   /* GeoGuessr HUD tokens. One colour per side, so leave off until defined. */
   --cgl-hud-blue: #2D53D6;
   --cgl-hud-red: #D46687;
@@ -41,6 +32,9 @@ html {
   --cgl-z-stage: 3;
 
   /* header: text typed in the popup, logos in the corners */
+  --cgl-title-font-family: GeoGuessr, "Segoe UI", Arial, sans-serif;
+  --cgl-title-font-weight: 900;
+  --cgl-title-font-style: italic;
   --cgl-title-size: 42px;
   --cgl-title-tracking: .005em;
   --cgl-title-color: #FFFFFF;
@@ -51,7 +45,6 @@ html {
 
   /* layers */
   --cgl-z-layer: -1;
-  --cgl-z-band: 5;
 }
 
 /* Enable once both sides have their own colour.

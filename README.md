@@ -16,7 +16,7 @@ Base template. Design (colours, background, shapes) is not final and lives in
 extension/manifest.json   MV3, injects theme.css then skin.js
 extension/theme.css       structure only, driven by variables
 extension/themes/         one CSS file per look, plus index.json
-extension/skin.js         layers, theme loading, edge label, stage, header
+extension/skin.js         layers, theme loading, stage, header
 extension/popup.html/js   UI, theme picker, debug report
 extension/assets/         league mark, header logo
 extension/icons/          extension icons
@@ -33,7 +33,8 @@ pick it in the popup. See `docs/THEMES.md`.
 
 ## Rules
 
-- Never hide an element containing a `<video>`. Cameras freeze otherwise.
+- Cameras and the page's friend list are hidden on purpose. Never bring them
+  back from a repair pass.
 - Test with a freshly loaded tab. A reloaded extension keeps the old script.
 - Top edge colour must equal the OBS bar colour, or the stream shows a seam.
 - Design changes go into `theme.css` only. `skin.js` contains no colours.

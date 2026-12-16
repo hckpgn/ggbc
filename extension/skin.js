@@ -1,10 +1,10 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.5.0";
+const CGL_VER = "0.5.1";
 const LAYER_ID = "__cgl_bg";
-const BAND_ID = "__cgl_band";
 const STAGE_ID = "__cgl_stage";
 const L_CAMROW = '[class*="_root_10ud6_"]';
+const CAM = "data-cgl-cam";
 const THEME_LINK_ID = "__cgl_theme_css";
 const MARK = "data-cgl-hidden";
 const WALL = "data-cgl-wall";
@@ -132,12 +132,10 @@ function hideLogoImages() {
   });
 }
 
-let BAND = { on: false, a: "", b: "", every: 6, size: 42, opacity: 1, flip: false, timer: null };
 let THEME = "cgl";
 let HEAD = { on: false, text: "" };
 try {
   window.__cglScripts = (window.__cglScripts || 0) + 1;
-  window.__cglBand = BAND;
 } catch (e) {}
 
 const $ = id => document.getElementById(id);
@@ -253,12 +251,35 @@ function hideBranding() {
 }
 
 /* Strips our markers from camera tiles and their ancestors, restarts stalled videos. */
+/* Cameras are not part of the stream. Each tile sits in a cell of the header
+   grid; the whole cell is hidden so the grid keeps its shape. Visibility only,
+   so the video element keeps running. */
+function hideCams() {
+  cams().forEach(({ el: tile }) => {
+    let cell = tile;
+    while (cell.parentElement && cell.parentElement !== document.body &&
+           cell.parentElement.children.length === 1 &&
+           !/^(_root_sprgb_|_root_1m6am_|_root_147bx_|_root_32gf8_)/.test(cell.parentElement.className)) {
+      cell = cell.parentElement;
+    }
+    if (cell.style.getPropertyValue("visibility") !== "hidden" ||
+        cell.style.getPropertyPriority("visibility") !== "important") {
+      cell.style.setProperty("visibility", "hidden", "important");
+    }
+    if (!cell.hasAttribute(CAM)) cell.setAttribute(CAM, "1");
+    /* A tile that sets visibility:visible on itself still paints inside a
+       hidden cell, so no inline visibility may stay below the cell. */
+    cell.querySelectorAll('[style*="visibility"]').forEach(x => x.style.removeProperty("visibility"));
+  });
+}
+
 function repairCameras() {
   /* The camera row is hidden on purpose by the layout. Repair must not force it
      back: an inline important would beat the stylesheet rule. */
   document.querySelectorAll(L_CAMROW).forEach(e => e.style.removeProperty("visibility"));
   let fixed = 0;
   cams().forEach(({ el: tile }) => {
+    if (tile.closest(`[${CAM}]`)) return;
     for (let e = tile; e && e !== document.documentElement; e = e.parentElement) {
       if (e.matches(L_CAMROW)) continue;
       if (e.hasAttribute(MARK)) {
@@ -327,7 +348,7 @@ function clearPseudo() {
 function healBranding() {
   document.querySelectorAll(`[${PSEUDO}]`).forEach(el => el.removeAttribute(PSEUDO));
   /* Wall markers stay: stripping them here brought the purple back on every
-     repaint, and the band switch repaints the page every few seconds. */
+     page repaint. */
   document.querySelectorAll(`[${MARK}]`).forEach(el => {
     if (el.getAttribute(MARK) === "force") return;
     if (el.querySelector("video, button, a, input, select, textarea, [role=button]")) {
@@ -336,106 +357,6 @@ function healBranding() {
     }
   });
 }
-
-/* ---------- edge label ---------- */
-
-function bandText() {
-  const a = (BAND.a || "").trim(), b = (BAND.b || "").trim();
-  if (!a && !b) return "";
-  if (a && b) return BAND.flip ? b : a;
-  return a || b;
-}
-
-function paintBand() {
-  const t = bandText();
-  let el = $(BAND_ID);
-  if (!BAND.on || !t) { if (el) el.remove(); return null; }
-  if (!el) {
-    el = document.createElement("div");
-    el.id = BAND_ID;
-    el.setAttribute("data-cgl-band", CGL_VER);
-    (document.body || document.documentElement).appendChild(el);
-  }
-  if (el.getAttribute("data-cgl-band") !== CGL_VER) el.setAttribute("data-cgl-band", CGL_VER);
-
-  let inner = el.querySelector(":scope > .in");
-  if (!inner) {
-    el.textContent = "";
-    inner = document.createElement("span");
-    inner.className = "in";
-    el.appendChild(inner);
-  }
-  if (inner.textContent !== t) inner.textContent = t;
-
-  el.style.setProperty("font-size", Math.max(14, Math.min(160, Number(BAND.size) || 42)) + "px", "important");
-  el.style.setProperty("opacity", String(Math.max(0.05, Math.min(1, Number(BAND.opacity) || 1))), "important");
-
-  /* A stale build writes plain inline values over ours; put them back. */
-  if (!el.__cglGuard) {
-    el.__cglGuard = new MutationObserver(() => {
-      const wantOp = String(Math.max(0.05, Math.min(1, Number(BAND.opacity) || 1)));
-      const wantFs = Math.max(14, Math.min(160, Number(BAND.size) || 42)) + "px";
-      if (el.style.opacity !== wantOp) el.style.setProperty("opacity", wantOp, "important");
-      if (el.style.fontSize !== wantFs) el.style.setProperty("font-size", wantFs, "important");
-    });
-    el.__cglGuard.observe(el, { attributes: true, attributeFilter: ["style"] });
-  }
-  return el;
-}
-
-function placeBand() {
-  const el = $(BAND_ID);
-  if (!el) return;
-  const tiles = cams();
-  const margin = tiles.length ? Math.min(...tiles.map(t => t.r.left)) : 0;
-  if (margin > 90) {
-    const w = el.getBoundingClientRect().width || 24;
-    el.style.left = Math.max(10, Math.round(margin / 2 - w / 2)) + "px";
-  } else {
-    el.style.left = "18px";
-  }
-}
-
-function stopBand() {
-  if (BAND.timer) { clearInterval(BAND.timer); BAND.timer = null; }
-}
-
-function startBand() {
-  stopBand();
-  if (!BAND.on) return;
-  const a = (BAND.a || "").trim(), b = (BAND.b || "").trim();
-  if (!a || !b) return;
-  const ms = Math.max(2, Math.min(120, Number(BAND.every) || 6)) * 1000;
-  BAND.timer = setInterval(() => {
-    const box = $(BAND_ID);
-    if (!box) { stopBand(); return; }
-    BAND.flip = !BAND.flip;
-    const nx = paintBand();
-    const inner = nx && nx.querySelector(":scope > .in");
-    if (inner) {
-      inner.classList.remove("fade");
-      void inner.offsetWidth;
-      inner.classList.add("fade");
-    }
-  }, ms);
-}
-
-function syncBand() {
-  const stale = $(BAND_ID);
-  if (stale && stale.getAttribute("data-cgl-band") !== CGL_VER) stale.remove();
-
-  if (!BAND.on || (!BAND.a && !BAND.b)) {
-    stopBand();
-    const old = $(BAND_ID);
-    if (old) old.remove();
-    return;
-  }
-  paintBand();
-  placeBand();
-  if (!BAND.timer) startBand();
-}
-
-/* ---------- apply ---------- */
 
 /* ---------- stage: design width, title band, corner logos ---------- */
 
@@ -521,9 +442,10 @@ function placeCards() {
 }
 
 function restore() {
-  stopBand();
-  const band = $(BAND_ID);
-  if (band) band.remove();
+  document.querySelectorAll(`[${CAM}]`).forEach(el => {
+    el.style.removeProperty("visibility");
+    el.removeAttribute(CAM);
+  });
   document.querySelectorAll(`[${PSEUDO}]`).forEach(el => el.removeAttribute(PSEUDO));
   document.querySelectorAll(`[${WALL}]`).forEach(el => {
     el.style.removeProperty("background-color");
@@ -556,31 +478,19 @@ function apply(on) {
   paintStage();
   clearWallpaper();
   clearPseudo();
-  syncBand();
+  hideCams();
   repairCameras();
-  hideBranding(); repairCameras();
+  hideBranding(); hideCams(); repairCameras();
 }
 
 function settings(cb) {
   chrome.storage.local.get({
     enabled: true,
     theme: "cgl",
-    bandOn: false,
-    bandA: "",
-    bandB: "",
-    bandEvery: 6,
-    bandSize: 42,
-    bandOpacity: 100,
     headOn: false,
     headText: ""
   }, v => {
     applyTheme(v.theme);
-    BAND.on = !!v.bandOn;
-    BAND.a = (v.bandA || "").trim();
-    BAND.b = (v.bandB || "").trim();
-    BAND.every = Math.max(2, Math.min(120, Number(v.bandEvery) || 6));
-    BAND.size = Math.max(14, Math.min(160, Number(v.bandSize) || 42));
-    BAND.opacity = Math.max(0.05, Math.min(1, (Number(v.bandOpacity) || 100) / 100));
     HEAD.on = !!v.headOn;
     HEAD.text = (v.headText || "").trim();
     cb(v);
@@ -602,20 +512,20 @@ function watch() {
       if (!v.enabled || !isParty()) { if ($(LAYER_ID)) restore(); return; }
       if (!inGame()) return;
       if (!$(LAYER_ID)) apply(true);
-      else { syncBand(); metrics(); paintStage(); clearWallpaper(); clearPseudo(); healBranding(); repairCameras(); hideBranding(); repairCameras(); }
+      else { metrics(); paintStage(); clearWallpaper(); clearPseudo(); healBranding(); hideCams(); repairCameras(); hideBranding(); hideCams(); repairCameras(); }
     }), 120);
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   addEventListener("resize", () => settings(v => {
     if (!v.enabled) return;
     metrics();
-    placeBand();
     placeCards();
   }));
 
   /* Repeated pass: the page re-renders its wrappers and re-creates gradients. */
   setInterval(() => {
     if (!$(LAYER_ID)) return;
+    hideCams();
     repairCameras();
     clearWallpaper();
     clearPseudo();
@@ -629,8 +539,6 @@ function watch() {
   }, 800);
 
   chrome.storage.onChanged.addListener(() => {
-    BAND.flip = false;
-    stopBand();
     settings(v => apply(v.enabled));
   });
 }
@@ -638,22 +546,12 @@ function watch() {
 /* ---------- diagnostics (read by popup.js) ---------- */
 
 window.__cglDebug = function () {
-  const band = $(BAND_ID);
-  const bandInfo = band ? (function () {
-    const cs = getComputedStyle(band);
-    return {
-      text: band.textContent.trim(),
-      size: cs.fontSize,
-      opacity: Math.round(Number(cs.opacity) * 100),
-      stamp: band.getAttribute("data-cgl-band") || "none"
-    };
-  })() : null;
-
   const tiles = cams().map(({ el: tile, r }, i) => {
     const v = tile.querySelector("video");
     const bad = [];
+    const inHiddenCell = !!tile.closest(`[${CAM}]`);
     for (let e = tile; e && e !== document.body; e = e.parentElement) {
-      if (e.matches(L_CAMROW)) continue;          /* hidden on purpose */
+      if (e.matches(L_CAMROW) || e.hasAttribute(CAM)) continue;   /* hidden on purpose */
       const cs = getComputedStyle(e);
       if (cs.visibility === "hidden") bad.push("hidden:" + String(e.className).slice(0, 20) +
         " mark=" + (e.getAttribute(MARK) || "-"));
@@ -665,7 +563,8 @@ window.__cglDebug = function () {
       video: v ? { paused: v.paused, ready: v.readyState, width: v.videoWidth, stream: !!v.srcObject } : null,
       canvas: tile.querySelectorAll("canvas").length,
       img: tile.querySelectorAll("img").length,
-      problems: bad.slice(0, 2)
+      off: inHiddenCell,
+      problems: inHiddenCell ? [] : bad.slice(0, 2)
     };
   });
 
@@ -679,7 +578,6 @@ window.__cglDebug = function () {
     motion: matchMedia("(prefers-reduced-motion: reduce)").matches
       ? "reduced" : matchMedia("(prefers-reduced-motion: no-preference)").matches ? "normal" : "unknown",
     visibility: document.visibilityState,
-    band: bandInfo,
     stage: (function () {
       const st = $(STAGE_ID);
       if (!st) return null;

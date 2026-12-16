@@ -1,15 +1,5 @@
 const $ = id => document.getElementById(id);
 const on = $("on");
-const bandOn = $("bandOn");
-const bandA = $("bandA");
-const bandB = $("bandB");
-const bandEvery = $("bandEvery");
-const bandSize = $("bandSize");
-const bandOpacity = $("bandOpacity");
-const bandOpRange = $("bandOpRange");
-const bandGear = $("bandGear");
-const bandPanel = $("bandPanel");
-const bandRow = $("bandRow");
 const headOn = $("headOn");
 const headText = $("headText");
 const headGear = $("headGear");
@@ -24,12 +14,6 @@ const copyDebug = $("copyDebug");
 const DEFAULTS = {
   enabled: true,
   theme: "cgl",
-  bandOn: false,
-  bandA: "",
-  bandB: "",
-  bandEvery: 6,
-  bandSize: 42,
-  bandOpacity: 100,
   headOn: false,
   headText: ""
 };
@@ -62,13 +46,6 @@ fetch(chrome.runtime.getURL("themes/index.json"))
 chrome.storage.local.get(DEFAULTS, v => {
   on.checked = !!v.enabled;
   themeSel.value = v.theme || "cgl";
-  bandOn.checked = !!v.bandOn;
-  bandA.value = v.bandA || "";
-  bandB.value = v.bandB || "";
-  bandEvery.value = num(v.bandEvery, 2, 120, 6);
-  bandSize.value = num(v.bandSize, 14, 160, 42);
-  bandOpacity.value = num(v.bandOpacity, 5, 100, 100);
-  bandOpRange.value = bandOpacity.value;
   headOn.checked = !!v.headOn;
   headText.value = v.headText || "";
   ready = true;                       /* from here on, changes are saved */
@@ -82,36 +59,14 @@ function save() {
     chrome.storage.local.set({
       enabled: on.checked,
       theme: themeSel.value || "cgl",
-      bandOn: bandOn.checked,
-      bandA: bandA.value.trim(),
-      bandB: bandB.value.trim(),
-      bandEvery: num(bandEvery.value, 2, 120, 6),
-      bandSize: num(bandSize.value, 14, 160, 42),
-      bandOpacity: num(bandOpacity.value, 5, 100, 100),
       headOn: headOn.checked,
       headText: headText.value.trim()
     });
   }, 250);
 }
 
-[on, bandOn, headOn, themeSel].forEach(el => el.addEventListener("change", save));
+[on, headOn, themeSel].forEach(el => el.addEventListener("change", save));
 headText.addEventListener("input", save);
-themeSel.addEventListener("change", save);
-[bandA, bandB, bandEvery, bandSize].forEach(el => el.addEventListener("input", save));
-
-bandOpRange.addEventListener("input", () => { bandOpacity.value = bandOpRange.value; save(); });
-bandOpacity.addEventListener("input", () => { bandOpRange.value = bandOpacity.value; save(); });
-
-bandGear.addEventListener("click", e => {
-  e.preventDefault();
-  e.stopPropagation();
-  const open = bandPanel.classList.toggle("open");
-  bandGear.classList.toggle("on", open);
-});
-bandRow.querySelector("span").addEventListener("click", () => {
-  bandOn.checked = !bandOn.checked;
-  save();
-});
 
 headGear.addEventListener("click", e => {
   e.preventDefault();
@@ -152,14 +107,12 @@ async function check() {
       + "game " + (d.game ? "detected" : "not detected") + "\n";
     out += line("theme", d.theme);
     out += line("motion", d.motion + " / tab " + d.visibility);
-    out += line("label", d.band
-      ? d.band.text + " | " + d.band.size + " | opacity " + d.band.opacity + "% | stamp " + d.band.stamp
-      : "none");
     out += line("header", d.stage
       ? (d.stage.shown ? "\"" + d.stage.title + "\"" : "no title") + " | scale " + d.stage.scale
       : "none");
     if (d.tiles.length) {
       d.tiles.forEach(t => {
+        if (t.off) { out += line("camera " + t.n, t.size + " hidden"); return; }
         out += line("camera " + t.n, t.size + " " + (t.video
           ? "video paused=" + t.video.paused + " ready=" + t.video.ready + " width=" + t.video.width +
             " stream=" + t.video.stream

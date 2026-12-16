@@ -6,7 +6,7 @@ One extension, many looks. A theme is a CSS file with variables only.
 ## How it works
 
 1. `theme.css` is injected as a content-script stylesheet: layout, corners,
-   edge label, all driven by variables.
+   stage, header, all driven by variables.
 2. `skin.js` reads the selected theme id from storage and injects
    `themes/<id>.css` into the page.
 3. The popup lists whatever is in `themes/index.json`.
@@ -41,13 +41,12 @@ No JavaScript change is needed. `manifest.json` already exposes
 | `--cgl-bg-glow` | soft depth bottom right |
 | `--cgl-accent`, `--cgl-accent-soft` | accent colour |
 | `--cgl-text` | text colour |
-| `--cgl-band-*` | edge label font, tracking, colour |
 | `--cgl-hud-blue`, `--cgl-hud-red` | game HUD tokens, see note in the theme file |
 | `--cgl-frame-w`, `--cgl-head-h`, `--cgl-band-h`, `--cgl-foot-h` | stage grid in design pixels |
 | `--cgl-rail-inset`, `--cgl-rail-gap` | margins and gap of the guess rails |
 | `--cgl-card-w/h/top/inset`, `--cgl-card-l/r`, `--cgl-card-shadow` | header logos |
 | `--cgl-title-size/tracking/color/shadow` | header title |
-| `--cgl-z-layer`, `--cgl-z-band`, `--cgl-z-stage` | stacking |
+| `--cgl-z-layer`, `--cgl-z-stage` | stacking |
 
 ## Theme-specific assets
 

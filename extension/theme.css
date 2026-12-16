@@ -23,37 +23,6 @@ html[data-cgl-on], body[data-cgl-on] {
     radial-gradient(90% 80% at 100% 110%, var(--cgl-bg-glow, rgba(15,48,153,.55)) 0%, transparent 70%) !important;
 }
 
-/* Edge label: reads bottom to top. */
-#__cgl_band {
-  position: fixed !important;
-  left: 18px;
-  top: 50%;
-  z-index: var(--cgl-z-band) !important;
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  transform: translateY(-50%) rotate(180deg);
-  font-family: var(--cgl-band-font-family);
-  font-weight: var(--cgl-band-font-weight);
-  font-style: var(--cgl-band-font-style);
-  font-size: var(--cgl-band-size);
-  line-height: 1;
-  letter-spacing: var(--cgl-band-tracking);
-  text-transform: uppercase;
-  color: var(--cgl-band-color);
-  white-space: nowrap;
-  pointer-events: none !important;
-}
-
-/* Opacity stays on the outer element, the swap animates the inner one. */
-#__cgl_band > .in { display: block; }
-#__cgl_band > .in.fade { animation: __cgl_band_fade .52s ease both; }
-
-@keyframes __cgl_band_fade {
-  0%   { opacity: 0; }
-  55%  { opacity: 0; }
-  100% { opacity: 1; }
-}
-
 /* Corner marks, inactive until assets exist. */
 #__cgl_mark_l,
 #__cgl_mark_r {
@@ -138,10 +107,10 @@ html[data-cgl-on] [class*="_root_32gf8_"][class*="_variantRight_"]:not([class*="
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--cgl-band-font-family);
+  font-family: var(--cgl-title-font-family, GeoGuessr, "Segoe UI", Arial, sans-serif);
   font-size: var(--cgl-title-size, 42px);
-  font-weight: var(--cgl-band-font-weight);
-  font-style: var(--cgl-band-font-style);
+  font-weight: var(--cgl-title-font-weight, 900);
+  font-style: var(--cgl-title-font-style, italic);
   line-height: 1;
   letter-spacing: var(--cgl-title-tracking, .005em);
   color: var(--cgl-title-color, #fff);

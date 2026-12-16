@@ -12,14 +12,6 @@ html {
   --cgl-accent-soft: rgba(255, 255, 255, .12);
   --cgl-text: #FFFFFF;
 
-  --cgl-band-font-family: GeoGuessr, "Segoe UI", Arial, sans-serif;
-  --cgl-band-font-weight: 900;
-  --cgl-band-font-style: italic;
-  --cgl-band-tracking: .06em;
-  --cgl-band-size: 42px;
-  --cgl-band-opacity: 1;
-  --cgl-band-color: var(--cgl-text);
-
   --cgl-hud-blue: #FFFFFF;
   --cgl-hud-red: #FFFFFF;
 
@@ -37,6 +29,9 @@ html {
   --cgl-z-stage: 3;
 
   /* header: text typed in the popup, logos in the corners */
+  --cgl-title-font-family: GeoGuessr, "Segoe UI", Arial, sans-serif;
+  --cgl-title-font-weight: 900;
+  --cgl-title-font-style: italic;
   --cgl-title-size: 42px;
   --cgl-title-tracking: .044em;
   --cgl-title-color: #FFFFFF;
@@ -46,5 +41,4 @@ html {
   --cgl-card-shadow: none;
 
   --cgl-z-layer: -1;
-  --cgl-z-band: 5;
 }

@@ -14,8 +14,6 @@ is a new theme file, not a change to the extension.
 | `--cgl-bg-glow` | depth bottom right | `rgba(255,255,255,.05)` |
 | `--cgl-accent` | accent colour | `#FFFFFF` |
 | `--cgl-text` | text on dark | `#FFFFFF` |
-| `--cgl-band-font-family` | edge label face | `GeoGuessr` |
-| `--cgl-band-tracking` | edge label spacing | `.06em` |
 | `--cgl-hud-blue` | game blue (frames, borders, bars) | open |
 | `--cgl-hud-red` | game red | open |
 
@@ -23,8 +21,6 @@ Current values are matched to the CGL mark, which is black and white only.
 The HUD override block in `theme.css` is commented out: one colour per side has
 to come from the final design, two identical values would make both teams look
 the same. Enable the block and fill both tokens when the colours are known.
-
-Default edge label size and opacity are set in the popup, not in CSS.
 
 ## Stage
 
@@ -54,7 +50,7 @@ locked in, so the game keeps its own big view after a guess.
   borders, bars and damage layers. Pick values with enough separation so the
   two sides stay readable.
 - Text minimum contrast against `--cgl-bg-base`: 4.5:1 for body size, 3:1 for
-  the large edge label.
+  the header title.
 - Corner marks are optional. Add files to `assets/` and enable the commented
   block at the end of `theme.css`.
 
