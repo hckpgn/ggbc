@@ -151,3 +151,44 @@ copyDebug.addEventListener("click", async () => {
 });
 
 $("ver").textContent = chrome.runtime.getManifest().version;
+
+/* ---------- update hint ---------- */
+
+/* One fetch to the manifest on the main branch. Quiet: no badge, no alert, no
+   error text when offline or rate limited. Cached for six hours. */
+const UPDATE_URL = "https://raw.githubusercontent.com/hckpgn/ggbc/main/extension/manifest.json";
+const UPDATE_EVERY = 6 * 3600 * 1000;
+
+function isNewer(a, b) {
+  const pa = String(a).split(".").map(Number), pb = String(b).split(".").map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d) return d > 0;
+  }
+  return false;
+}
+
+function showNewer(latest) {
+  if ($("verNew") || !isNewer(latest, chrome.runtime.getManifest().version)) return;
+  const s = document.createElement("span");
+  s.id = "verNew";
+  s.textContent = "\u2192 " + latest;
+  s.title = "Version " + latest + " is on GitHub";
+  $("ver").parentElement.appendChild(s);
+}
+
+async function checkUpdate() {
+  chrome.storage.local.get({ updAt: 0, updLatest: "" }, async c => {
+    if (Date.now() - c.updAt < UPDATE_EVERY) { if (c.updLatest) showNewer(c.updLatest); return; }
+    try {
+      const res = await fetch(UPDATE_URL, { cache: "no-store" });
+      if (!res.ok) return;
+      const j = await res.json();
+      const latest = String(j.version || "").trim();
+      if (!latest) return;
+      chrome.storage.local.set({ updAt: Date.now(), updLatest: latest });
+      showNewer(latest);
+    } catch (e) { /* offline: stay quiet */ }
+  });
+}
+checkUpdate();

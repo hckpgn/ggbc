@@ -1,6 +1,6 @@
 /* CGL Broadcast Skin — engine. Colours and sizes come from theme.css. */
 
-const CGL_VER = "0.5.5";
+const CGL_VER = "0.5.6";
 const LAYER_ID = "__cgl_bg";
 const STAGE_ID = "__cgl_stage";
 const CAM = "data-cgl-cam";
